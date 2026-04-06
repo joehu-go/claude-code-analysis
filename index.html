@@ -6,28 +6,20 @@
     <title>Claude Code 架构设计</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-primary: #0a0a0f;
-            --bg-secondary: #12121a;
             --bg-card: rgba(18, 18, 26, 0.95);
             --accent-cyan: #00f5ff;
             --accent-purple: #a855f7;
             --accent-pink: #ec4899;
+            --accent-green: #22c55e;
             --text-primary: #e2e8f0;
             --text-secondary: #94a3b8;
         }
 
-        *, *::before, *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Rajdhani', sans-serif;
@@ -37,7 +29,6 @@
             line-height: 1.6;
         }
 
-        /* Simplified background - no animations */
         body::before {
             content: '';
             position: fixed;
@@ -50,12 +41,7 @@
             z-index: 0;
         }
 
-        header {
-            position: relative;
-            z-index: 10;
-            padding: 30px 20px 20px;
-            text-align: center;
-        }
+        header { position: relative; z-index: 10; padding: 30px 20px 20px; text-align: center; }
 
         .logo {
             font-family: 'Orbitron', sans-serif;
@@ -76,13 +62,7 @@
             text-transform: uppercase;
         }
 
-        .tab-container {
-            position: relative;
-            z-index: 10;
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 16px;
-        }
+        .tab-container { position: relative; z-index: 10; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
 
         .tabs {
             display: flex;
@@ -91,53 +71,41 @@
             padding: 4px;
             border-radius: 12px;
             border: 1px solid rgba(0, 245, 255, 0.1);
+            flex-wrap: wrap;
         }
 
         .tab {
             flex: 1;
+            min-width: 120px;
             padding: 12px 16px;
             background: transparent;
             border: none;
             border-radius: 8px;
             font-family: 'Rajdhani', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 600;
             color: var(--text-secondary);
             cursor: pointer;
             transition: background 0.2s, color 0.2s;
         }
 
-        .tab:hover {
-            color: var(--text-primary);
-            background: rgba(255, 255, 255, 0.03);
-        }
-
+        .tab:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.03); }
         .tab.active {
             background: linear-gradient(135deg, rgba(0, 245, 255, 0.15), rgba(168, 85, 247, 0.1));
             color: var(--accent-cyan);
         }
 
-        .content-container {
-            position: relative;
-            z-index: 10;
-            max-width: 1100px;
-            margin: 20px auto;
-            padding: 0 16px 40px;
-        }
+        .content-container { position: relative; z-index: 10; max-width: 1100px; margin: 20px auto; padding: 0 16px 40px; }
 
         .content-panel {
             display: none;
+            content-visibility: auto;
+            contain-intrinsic-size: 0 1000px;
         }
 
-        .content-panel.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
+        .content-panel.active { display: block; animation: fadeIn 0.2s ease; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .card {
             background: var(--bg-card);
@@ -151,9 +119,7 @@
         .card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             height: 2px;
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
             border-radius: 16px 16px 0 0;
@@ -187,18 +153,8 @@
             border-left: 2px solid var(--accent-purple);
         }
 
-        h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--accent-cyan);
-            margin: 16px 0 10px;
-        }
-
-        p {
-            color: var(--text-secondary);
-            margin-bottom: 10px;
-        }
-
+        h3 { font-size: 1rem; font-weight: 600; color: var(--accent-cyan); margin: 16px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 10px; }
         strong { color: var(--accent-cyan); }
 
         pre {
@@ -211,11 +167,7 @@
             font-size: 0.8rem;
         }
 
-        code {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--text-primary);
-        }
+        code { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-primary); }
 
         .inline-code {
             background: rgba(0, 245, 255, 0.08);
@@ -226,12 +178,7 @@
             color: var(--accent-cyan);
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 12px 0;
-            font-size: 0.9rem;
-        }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
 
         th {
             background: rgba(0, 245, 255, 0.08);
@@ -245,26 +192,11 @@
             border-bottom: 1px solid rgba(0, 245, 255, 0.2);
         }
 
-        td {
-            padding: 10px 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-            color: var(--text-secondary);
-        }
+        td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); color: var(--text-secondary); }
+        tr:hover td { background: rgba(0, 245, 255, 0.02); }
 
-        tr:hover td {
-            background: rgba(0, 245, 255, 0.02);
-        }
-
-        ul {
-            padding-left: 20px;
-            margin: 10px 0;
-        }
-
-        li {
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-        }
-
+        ul { padding-left: 20px; margin: 10px 0; }
+        li { color: var(--text-secondary); margin-bottom: 6px; }
         li::marker { color: var(--accent-cyan); }
 
         .highlight-box {
@@ -275,12 +207,15 @@
             margin: 14px 0;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px;
+        .highlight-green {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(0, 245, 255, 0.05));
+            border-left: 3px solid var(--accent-green);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 16px;
             margin: 14px 0;
         }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 14px 0; }
 
         .stat-card {
             background: rgba(18, 18, 26, 0.8);
@@ -294,53 +229,38 @@
         .stat-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             height: 2px;
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
         }
 
-        .stat-value {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-cyan);
-        }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent-cyan); }
+        .stat-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
 
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 4px;
-        }
-
-        /* SVG - CSS only, no JS blur */
         .diagram-svg {
             width: 100%;
             max-width: 700px;
             margin: 16px auto;
             display: block;
+            min-height: 80px;
+            background: linear-gradient(90deg, rgba(0,245,255,0.03) 25%, rgba(0,245,255,0.06) 50%, rgba(0,245,255,0.03) 75%);
+            background-size: 200% 100%;
+            border-radius: 8px;
+            animation: shimmer 1.5s infinite;
         }
 
-        .diagram-svg text {
-            font-family: 'Rajdhani', sans-serif;
+        .diagram-svg.rendered { background: none; animation: none; }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-track { background: #12121a; }
         ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
 
-        footer {
-            position: relative;
-            z-index: 10;
-            text-align: center;
-            padding: 30px 20px;
-            border-top: 1px solid rgba(0, 245, 255, 0.1);
-            margin-top: 30px;
-        }
-
+        footer { position: relative; z-index: 10; text-align: center; padding: 30px 20px; border-top: 1px solid rgba(0, 245, 255, 0.1); margin-top: 30px; }
         footer p { font-size: 0.8rem; color: var(--text-secondary); }
         footer a { color: var(--accent-cyan); text-decoration: none; }
 
@@ -361,13 +281,15 @@
     <div class="tab-container">
         <div class="tabs">
             <button class="tab active" data-tab="multi-agent">Multi-Agent</button>
-            <button class="tab" data-tab="skill">Skill Mechanism</button>
-            <button class="tab" data-tab="context">Context Compression</button>
+            <button class="tab" data-tab="skill">Skill</button>
+            <button class="tab" data-tab="context">Context</button>
+            <button class="tab" data-tab="permission">Permission</button>
+            <button class="tab" data-tab="prompt">Prompt</button>
         </div>
     </div>
 
-    <div class="content-container">
-        <!-- Multi-Agent Panel -->
+    <div class="content-container" id="content-container">
+        <!-- Multi-Agent Panel (inline for fast initial load) -->
         <div class="content-panel active" id="multi-agent">
             <div class="card">
                 <h2 class="card-title">多Agent架构概述</h2>
@@ -383,12 +305,10 @@
                     </tbody>
                 </table>
             </div>
-
             <div class="card">
                 <h2 class="card-title">Fork vs Teammate</h2>
                 <svg class="diagram-svg" id="d1" viewBox="0 0 650 200"></svg>
             </div>
-
             <div class="card">
                 <h2 class="card-title">Agent类型体系</h2>
                 <table>
@@ -404,12 +324,10 @@
                     <p><strong>优化效果</strong>：one-shot Agent节省约 <strong>135 chars × 34M次调用/周</strong></p>
                 </div>
             </div>
-
             <div class="card">
                 <h2 class="card-title">任务执行流程</h2>
                 <svg class="diagram-svg" id="d2" viewBox="0 0 550 200"></svg>
             </div>
-
             <div class="card">
                 <h2 class="card-title">关键设计决策</h2>
                 <div class="stats-grid">
@@ -417,97 +335,6 @@
                     <div class="stat-card"><div class="stat-value">34M</div><div class="stat-label">调用/周</div></div>
                     <div class="stat-card"><div class="stat-value">5-15</div><div class="stat-label">Gtok/周</div></div>
                 </div>
-                <table>
-                    <thead><tr><th>场景</th><th>决策</th><th>原因</th></tr></thead>
-                    <tbody>
-                        <tr><td>Fork消息构建</td><td>相同placeholder</td><td>共享prompt cache</td></tr>
-                        <tr><td>UseExactTools</td><td>继承父工具池</td><td>确保API前缀一致</td></tr>
-                        <tr><td>递归Fork防护</td><td>双重检查</td><td>autocompact兜底</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Skill Panel -->
-        <div class="content-panel" id="skill">
-            <div class="card">
-                <h2 class="card-title">Skill 机制概述</h2>
-                <p>Claude Code 的 Skill 机制包含多来源发现、灵活加载、安全执行、消息集成和文件支持。</p>
-                <table>
-                    <thead><tr><th>来源</th><th>位置</th><th>说明</th></tr></thead>
-                    <tbody>
-                        <tr><td><span class="inline-code">Bundled</span></td><td>代码注册</td><td>内置skill</td></tr>
-                        <tr><td><span class="inline-code">User</span></td><td><code>~/.claude/skills/</code></td><td>用户自定义</td></tr>
-                        <tr><td><span class="inline-code">Project</span></td><td><code>.claude/skills/</code></td><td>项目级</td></tr>
-                        <tr><td><span class="inline-code">MCP</span></td><td>MCP服务器</td><td>协议提供</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">加载流程</h2>
-                <svg class="diagram-svg" id="d3" viewBox="0 0 500 180"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">执行流程</h2>
-                <svg class="diagram-svg" id="d4" viewBox="0 0 550 180"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">渐进式披露</h2>
-                <svg class="diagram-svg" id="d5" viewBox="0 0 500 160"></svg>
-                <div class="highlight-box">
-                    <p><strong>Token预算</strong>：context window 的 <strong>1%</strong>，单条最大 <strong>250字符</strong></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Context Panel -->
-        <div class="content-panel" id="context">
-            <div class="card">
-                <h2 class="card-title">上下文压缩概述</h2>
-                <p>多层次压缩系统，管理长对话带来的 token 消耗。</p>
-                <ul>
-                    <li><strong>渐进式压缩</strong>：从轻量到重量，逐层递进</li>
-                    <li><strong>预防优先</strong>：在超限前主动压缩</li>
-                    <li><strong>可恢复性</strong>：多种兜底机制</li>
-                </ul>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">API Round 分组</h2>
-                <svg class="diagram-svg" id="d6" viewBox="0 0 550 140"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">多层压缩机制</h2>
-                <table>
-                    <thead><tr><th>阶段</th><th>机制</th><th>方向</th><th>模型调用</th></tr></thead>
-                    <tbody>
-                        <tr><td>1</td><td><span class="inline-code">Snip</span></td><td>删除旧round</td><td>否</td></tr>
-                        <tr><td>2</td><td><span class="inline-code">Microcompact</span></td><td>清理旧工具结果</td><td>否</td></tr>
-                        <tr><td>3</td><td><span class="inline-code">Context Collapse</span></td><td>折叠到摘要</td><td>可选</td></tr>
-                        <tr><td>4</td><td><span class="inline-code">Autocompact</span></td><td>完整摘要</td><td>是</td></tr>
-                        <tr><td>5</td><td><span class="inline-code">API</span></td><td>-</td><td>-</td></tr>
-                        <tr><td>6</td><td><span class="inline-code">Reactive</span></td><td>兜底恢复</td><td>是</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">阈值层级</h2>
-                <svg class="diagram-svg" id="d7" viewBox="0 0 600 120"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">执行流程</h2>
-                <svg class="diagram-svg" id="d8" viewBox="0 0 550 220"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">错误恢复</h2>
-                <svg class="diagram-svg" id="d9" viewBox="0 0 550 200"></svg>
             </div>
         </div>
     </div>
@@ -516,226 +343,7 @@
         <p>Claude Code 架构设计文档</p>
     </footer>
 
-    <script>
-    const C = {
-        cyan: '#00f5ff', purple: '#a855f7', pink: '#ec4899', blue: '#3b82f6',
-        text: '#e2e8f0', muted: '#94a3b8', bg: 'rgba(18,18,26,0.95)'
-    };
-
-    // Pre-rendered SVG diagrams - rendered once, cached
-    const diagrams = {
-        d1: () => {
-            const svg = document.getElementById('d1');
-            if (!svg || svg.children.length) return;
-            svg.innerHTML = `
-                <text x="325" y="25" text-anchor="middle" fill="${C.purple}" font-size="14" font-weight="600" font-family="Orbitron">上下文隔离策略</text>
-                <rect x="30" y="45" width="270" height="130" rx="8" fill="${C.bg}" stroke="${C.cyan}" stroke-width="1.5"/>
-                <text x="165" y="68" text-anchor="middle" fill="${C.cyan}" font-size="13" font-weight="600">Fork (轻量级)</text>
-                <text x="50" y="92" fill="${C.muted}" font-size="11" font-family="Rajdhani">继承父完整上下文</text>
-                <text x="50" y="110" fill="${C.muted}" font-size="11" font-family="Rajdhani">字节级API前缀一致</text>
-                <text x="50" y="128" fill="${C.muted}" font-size="11" font-family="Rajdhani">后台任务并行化</text>
-                <text x="50" y="146" fill="${C.muted}" font-size="11" font-family="Rajdhani">无 SendMessage 支持</text>
-                <rect x="350" y="45" width="270" height="130" rx="8" fill="${C.bg}" stroke="${C.pink}" stroke-width="1.5"/>
-                <text x="485" y="68" text-anchor="middle" fill="${C.pink}" font-size="13" font-weight="600">Teammate (重量级)</text>
-                <text x="370" y="92" fill="${C.muted}" font-size="11" font-family="Rajdhani">独立进程/独立上下文</text>
-                <text x="370" y="110" fill="${C.muted}" font-size="11" font-family="Rajdhani">通过mailbox/team文件通信</text>
-                <text x="370" y="128" fill="${C.muted}" font-size="11" font-family="Rajdhani">真正独立的"助手"</text>
-                <text x="370" y="146" fill="${C.muted}" font-size="11" font-family="Rajdhani">支持 SendMessage 持续对话</text>
-            `;
-        },
-        d2: () => {
-            const svg = document.getElementById('d2');
-            if (!svg || svg.children.length) return;
-            const steps = [
-                { t: '路由判断', d: 'fork / subagent_type / team' },
-                { t: '参数准备', d: 'forkParentSystemPrompt' },
-                { t: '执行分发', d: 'Async / Sync' },
-                { t: '状态转换', d: 'running → completed/failed/killed' }
-            ];
-            let html = '';
-            steps.forEach((s, i) => {
-                const y = 20 + i * 45;
-                html += `<circle cx="25" cy="${y + 18}" r="12" fill="${C.cyan}" opacity="0.2" stroke="${C.cyan}" stroke-width="1.5"/>`;
-                html += `<text x="25" y="${y + 22}" text-anchor="middle" fill="${C.cyan}" font-size="11" font-weight="700" font-family="Orbitron">${i+1}</text>`;
-                html += `<rect x="45" y="${y}" width="480" height="36" rx="6" fill="${C.bg}" stroke="${C.cyan}" stroke-width="1"/>`;
-                html += `<text x="60" y="${y + 15}" fill="${C.text}" font-size="12" font-weight="600" font-family="Rajdhani">${s.t}</text>`;
-                html += `<text x="60" y="${y + 29}" fill="${C.muted}" font-size="10" font-family="Rajdhani">${s.d}</text>`;
-                if (i < 3) html += `<line x1="25" y1="${y + 38}" x2="25" y2="${y + 42}" stroke="${C.cyan}" stroke-width="1.5" opacity="0.4"/>`;
-            });
-            svg.innerHTML = html;
-        },
-        d3: () => {
-            const svg = document.getElementById('d3');
-            if (!svg || svg.children.length) return;
-            const steps = ['GetCommands(cwd) 聚合所有来源', 'GetSkillDirCommands 扫描目录', '解析 SKILL.md frontmatter', 'CreateSkillCommand 创建对象'];
-            let html = '';
-            steps.forEach((s, i) => {
-                const y = 20 + i * 40;
-                html += `<circle cx="25" cy="${y + 15}" r="10" fill="${C.purple}"/>`;
-                html += `<text x="25" y="${y + 19}" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Orbitron">${i+1}</text>`;
-                html += `<rect x="45" y="${y}" width="440" height="30" rx="5" fill="rgba(168,85,247,0.1)" stroke="${C.purple}" stroke-width="1"/>`;
-                html += `<text x="55" y="${y + 20}" fill="${C.text}" font-size="11" font-family="Rajdhani">${s}</text>`;
-            });
-            svg.innerHTML = html;
-        },
-        d4: () => {
-            const svg = document.getElementById('d4');
-            if (!svg || svg.children.length) return;
-            const steps = [
-                { t: 'ValidateInput', d: 'FindCommand / CheckPermissions', c: C.cyan },
-                { t: 'Context === "fork"', d: 'ExecuteForkedSkill → 子Agent', c: C.pink },
-                { t: 'Context === "inline"', d: 'ProcessPromptSlashCommand', c: C.purple },
-                { t: 'ToolResult', d: '{ Data, NewMessages }', c: C.blue }
-            ];
-            let html = '';
-            steps.forEach((s, i) => {
-                const y = 15 + i * 42;
-                html += `<rect x="25" y="${y}" width="500" height="35" rx="6" fill="${C.bg}" stroke="${s.c}" stroke-width="1.5"/>`;
-                html += `<text x="40" y="${y + 14}" fill="${s.c}" font-size="11" font-weight="600" font-family="Rajdhani">${s.t}</text>`;
-                html += `<text x="40" y="${y + 28}" fill="${C.muted}" font-size="10" font-family="Rajdhani">${s.d}</text>`;
-            });
-            svg.innerHTML = html;
-        },
-        d5: () => {
-            const svg = document.getElementById('d5');
-            if (!svg || svg.children.length) return;
-            const layers = [
-                { n: '1', t: '发现层', d: 'Skill 名称 + 简短描述', c: C.cyan, y: 20 },
-                { n: '2', t: '上下文层', d: 'SKILL.md 完整内容', c: C.purple, y: 65 },
-                { n: '3', t: '动态层', d: '${CLAUDE_SKILL_DIR}/config.json', c: C.pink, y: 110 }
-            ];
-            let html = `<line x1="45" y1="45" x2="45" y2="130" stroke="${C.muted}" stroke-width="2" opacity="0.3"/>`;
-            layers.forEach(l => {
-                html += `<circle cx="45" cy="${l.y + 20}" r="16" fill="${l.c}" opacity="0.15" stroke="${l.c}" stroke-width="1.5"/>`;
-                html += `<text x="45" y="${l.y + 25}" text-anchor="middle" fill="${l.c}" font-size="12" font-weight="700" font-family="Orbitron">${l.n}</text>`;
-                html += `<rect x="70" y="${l.y}" width="410" height="40" rx="6" fill="${C.bg}" stroke="${l.c}" stroke-width="1"/>`;
-                html += `<text x="85" y="${l.y + 15}" fill="${l.c}" font-size="11" font-weight="600" font-family="Rajdhani">Layer ${l.n}: ${l.t}</text>`;
-                html += `<text x="85" y="${l.y + 30}" fill="${C.muted}" font-size="10" font-family="Rajdhani">${l.d}</text>`;
-            });
-            svg.innerHTML = html;
-        },
-        d6: () => {
-            const svg = document.getElementById('d6');
-            if (!svg || svg.children.length) return;
-            svg.innerHTML = `
-                <rect x="20" y="25" width="230" height="100" rx="8" fill="rgba(0,245,255,0.08)" stroke="${C.cyan}" stroke-width="1.5"/>
-                <text x="30" y="50" fill="${C.cyan}" font-size="11" font-weight="600">API Round 1 (ID: a1)</text>
-                <text x="40" y="75" fill="${C.muted}" font-size="10" font-family="Rajdhani">[用户消息]</text>
-                <text x="40" y="90" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Assistant消息]</text>
-                <text x="40" y="105" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Tool_Use / Result]</text>
-                <line x1="260" y1="75" x2="290" y2="75" stroke="${C.purple}" stroke-width="2" stroke-dasharray="4,4" opacity="0.6"/>
-                <rect x="300" y="25" width="230" height="100" rx="8" fill="rgba(168,85,247,0.08)" stroke="${C.purple}" stroke-width="1.5"/>
-                <text x="310" y="50" fill="${C.purple}" font-size="11" font-weight="600">API Round 2 (ID: a2)</text>
-                <text x="320" y="75" fill="${C.muted}" font-size="10" font-family="Rajdhani">[用户消息]</text>
-                <text x="320" y="90" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Assistant消息]</text>
-                <text x="320" y="105" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Tool_Use / Result]</text>
-            `;
-        },
-        d7: () => {
-            const svg = document.getElementById('d7');
-            if (!svg || svg.children.length) return;
-            svg.innerHTML = `
-                <defs>
-                    <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="${C.cyan}" stop-opacity="0.2"/>
-                        <stop offset="83%" stop-color="${C.purple}" stop-opacity="0.4"/>
-                        <stop offset="93%" stop-color="${C.pink}" stop-opacity="0.6"/>
-                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0.8"/>
-                    </linearGradient>
-                </defs>
-                <rect x="30" y="35" width="540" height="35" rx="17" fill="rgba(0,0,0,0.3)" stroke="${C.muted}" stroke-width="1" opacity="0.5"/>
-                <rect x="30" y="35" width="540" height="35" rx="17" fill="url(#tg)"/>
-                <text x="30" y="25" fill="${C.muted}" font-size="9" font-family="Orbitron">0%</text>
-                <text x="150" y="25" fill="${C.purple}" font-size="9" font-family="Orbitron">WARNING</text>
-                <text x="180" y="25" fill="${C.muted}" font-size="8">83%</text>
-                <text x="470" y="25" fill="${C.pink}" font-size="9" font-family="Orbitron">AUTOCOMPACT</text>
-                <text x="520" y="25" fill="${C.muted}" font-size="8">93%</text>
-                <text x="570" y="25" fill="#ef4444" font-size="9" font-family="Orbitron">ERROR</text>
-                <text x="30" y="95" fill="${C.muted}" font-size="10">正常</text>
-                <text x="150" y="95" fill="${C.muted}" font-size="10">警告</text>
-                <text x="470" y="95" fill="${C.muted}" font-size="10">自动压缩</text>
-                <text x="570" y="95" fill="${C.muted}" font-size="10">阻塞</text>
-            `;
-        },
-        d8: () => {
-            const svg = document.getElementById('d8');
-            if (!svg || svg.children.length) return;
-            const stages = [
-                { t: 'Snip Compact', d: '删除旧 round', c: C.cyan },
-                { t: 'Microcompact', d: '清理旧工具结果', c: C.blue },
-                { t: 'Context Collapse', d: '折叠消息到摘要', c: C.purple },
-                { t: 'Autocompact', d: '调用模型生成摘要', c: C.pink },
-                { t: 'API 调用', d: '发送请求', c: C.cyan },
-                { t: 'Reactive Compact', d: '兜底：413错误后恢复', c: C.pink }
-            ];
-            let html = '';
-            stages.forEach((s, i) => {
-                const y = 15 + i * 34;
-                html += `<circle cx="25" cy="${y + 14}" r="10" fill="${s.c}" opacity="0.2" stroke="${s.c}" stroke-width="1.5"/>`;
-                html += `<text x="25" y="${y + 18}" text-anchor="middle" fill="${s.c}" font-size="10" font-weight="700" font-family="Orbitron">${i+1}</text>`;
-                html += `<rect x="42" y="${y}" width="485" height="28" rx="5" fill="${C.bg}" stroke="${s.c}" stroke-width="1" opacity="0.8"/>`;
-                html += `<text x="55" y="${y + 12}" fill="${s.c}" font-size="10" font-weight="600" font-family="Rajdhani">${s.t}</text>`;
-                html += `<text x="55" y="${y + 23}" fill="${C.muted}" font-size="9" font-family="Rajdhani">${s.d}</text>`;
-            });
-            svg.innerHTML = html;
-        },
-        d9: () => {
-            const svg = document.getElementById('d9');
-            if (!svg || svg.children.length) return;
-            svg.innerHTML = `
-                <rect x="200" y="15" width="150" height="45" rx="8" fill="${C.bg}" stroke="${C.cyan}" stroke-width="2"/>
-                <text x="275" y="35" text-anchor="middle" fill="${C.cyan}" font-size="12" font-weight="600" font-family="Rajdhani">API 调用</text>
-                <text x="275" y="50" text-anchor="middle" fill="${C.muted}" font-size="9" font-family="Rajdhani">成功 / 失败(413)</text>
-                <line x1="275" y1="60" x2="275" y2="170" stroke="${C.cyan}" stroke-width="2" opacity="0.5"/>
-                <polygon points="275,170 270,162 280,162" fill="${C.cyan}" opacity="0.7"/>
-                <rect x="200" y="170" width="150" height="25" rx="6" fill="rgba(0,245,255,0.15)" stroke="${C.cyan}" stroke-width="1"/>
-                <text x="275" y="187" text-anchor="middle" fill="${C.cyan}" font-size="10" font-family="Rajdhani">继续正常流程</text>
-                <path d="M 200 38 L 80 38 L 80 90" stroke="${C.pink}" stroke-width="2" fill="none" opacity="0.5"/>
-                <text x="140" y="33" fill="${C.pink}" font-size="9">失败 (413)</text>
-                <rect x="15" y="90" width="130" height="70" rx="6" fill="rgba(168,85,247,0.1)" stroke="${C.purple}" stroke-width="1.5"/>
-                <text x="80" y="112" text-anchor="middle" fill="${C.purple}" font-size="10" font-weight="600" font-family="Rajdhani">Context Collapse</text>
-                <text x="80" y="130" text-anchor="middle" fill="${C.muted}" font-size="9">排空 / 重试API</text>
-                <path d="M 350 38 L 420 38 L 420 90" stroke="${C.pink}" stroke-width="2" fill="none" opacity="0.5"/>
-                <rect x="405" y="90" width="130" height="70" rx="6" fill="rgba(236,72,153,0.1)" stroke="${C.pink}" stroke-width="1.5"/>
-                <text x="470" y="112" text-anchor="middle" fill="${C.pink}" font-size="10" font-weight="600" font-family="Rajdhani">Reactive Compact</text>
-                <text x="470" y="130" text-anchor="middle" fill="${C.muted}" font-size="9">媒体恢复 / 重试</text>
-            `;
-        }
-    };
-
-    // Render all diagrams once
-    function renderDiagrams() {
-        Object.values(diagrams).forEach(fn => fn());
-    }
-
-    // Tab switching
-    document.querySelectorAll('.tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
-            tab.classList.add('active');
-            document.getElementById(tab.dataset.tab).classList.add('active');
-        });
-    });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            const tabs = [...document.querySelectorAll('.tab')];
-            const idx = tabs.findIndex(t => t.classList.contains('active'));
-            const next = e.key === 'ArrowLeft'
-                ? (idx > 0 ? idx - 1 : tabs.length - 1)
-                : (idx < tabs.length - 1 ? idx + 1 : 0);
-            tabs[next].click();
-        }
-    });
-
-    // Render on load
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', renderDiagrams);
-    } else {
-        renderDiagrams();
-    }
-    </script>
+    <script src="js/diagrams.js" defer></script>
+    <script src="js/main.js" defer></script>
 </body>
 </html>

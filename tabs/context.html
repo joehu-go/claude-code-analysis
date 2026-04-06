@@ -1,0 +1,47 @@
+<!-- Context Panel -->
+<div class="content-panel" id="context">
+    <div class="card">
+        <h2 class="card-title">上下文压缩概述</h2>
+        <p>多层次压缩系统，管理长对话带来的 token 消耗。</p>
+        <ul>
+            <li><strong>渐进式压缩</strong>：从轻量到重量，逐层递进</li>
+            <li><strong>预防优先</strong>：在超限前主动压缩</li>
+            <li><strong>可恢复性</strong>：多种兜底机制</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">API Round 分组</h2>
+        <svg class="diagram-svg" id="d6" viewBox="0 0 550 140"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">多层压缩机制</h2>
+        <table>
+            <thead><tr><th>阶段</th><th>机制</th><th>方向</th><th>模型调用</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td><span class="inline-code">Snip</span></td><td>删除旧round</td><td>否</td></tr>
+                <tr><td>2</td><td><span class="inline-code">Microcompact</span></td><td>清理旧工具结果</td><td>否</td></tr>
+                <tr><td>3</td><td><span class="inline-code">Context Collapse</span></td><td>折叠到摘要</td><td>可选</td></tr>
+                <tr><td>4</td><td><span class="inline-code">Autocompact</span></td><td>完整摘要</td><td>是</td></tr>
+                <tr><td>5</td><td><span class="inline-code">API</span></td><td>-</td><td>-</td></tr>
+                <tr><td>6</td><td><span class="inline-code">Reactive</span></td><td>兜底恢复</td><td>是</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">阈值层级</h2>
+        <svg class="diagram-svg" id="d7" viewBox="0 0 600 120"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">执行流程</h2>
+        <svg class="diagram-svg" id="d8" viewBox="0 0 550 220"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">错误恢复</h2>
+        <svg class="diagram-svg" id="d9" viewBox="0 0 550 200"></svg>
+    </div>
+</div>

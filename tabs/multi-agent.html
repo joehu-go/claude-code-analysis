@@ -1,0 +1,52 @@
+<!-- Multi-Agent Panel -->
+<div class="content-panel active" id="multi-agent">
+    <div class="card">
+        <h2 class="card-title">多Agent架构概述</h2>
+        <p>Claude Code的多Agent设计核心思想是<strong>通过进程级隔离解决上下文污染问题</strong>。</p>
+        <h3>三层隔离策略</h3>
+        <table>
+            <thead><tr><th>隔离维度</th><th>实现方式</th><th>目的</th></tr></thead>
+            <tbody>
+                <tr><td>消息级隔离</td><td>Fork子Agent时用placeholder替换tool_results</td><td>切断子Agent对父执行细节的依赖</td></tr>
+                <tr><td>系统提示隔离</td><td>Explore/Plan设置<code>omitClaudeMd: true</code></td><td>移除无关的项目规范</td></tr>
+                <tr><td>工具池隔离</td><td><code>useExactTools</code>继承父工具</td><td>按需分配能力</td></tr>
+                <tr><td>文件系统隔离</td><td><code>isolation: 'worktree'</code></td><td>防止并发写入冲突</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Fork vs Teammate</h2>
+        <svg class="diagram-svg" id="d1" viewBox="0 0 650 200"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Agent类型体系</h2>
+        <table>
+            <thead><tr><th>Agent</th><th>用途</th><th>关键属性</th></tr></thead>
+            <tbody>
+                <tr><td><span class="inline-code">general-purpose</span></td><td>默认复杂任务</td><td><code>tools: ['*']</code></td></tr>
+                <tr><td><span class="inline-code">Explore</span></td><td>快速只读搜索</td><td><code>omitClaudeMd: true</code>, one-shot</td></tr>
+                <tr><td><span class="inline-code">Plan</span></td><td>实现计划设计</td><td><code>omitClaudeMd: true</code>, one-shot</td></tr>
+                <tr><td><span class="inline-code">Verification</span></td><td>验证Agent</td><td>GrowthBook门控</td></tr>
+            </tbody>
+        </table>
+        <div class="highlight-box">
+            <p><strong>优化效果</strong>：one-shot Agent节省约 <strong>135 chars × 34M次调用/周</strong></p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">任务执行流程</h2>
+        <svg class="diagram-svg" id="d2" viewBox="0 0 550 200"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">关键设计决策</h2>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value">135</div><div class="stat-label">chars/次</div></div>
+            <div class="stat-card"><div class="stat-value">34M</div><div class="stat-label">调用/周</div></div>
+            <div class="stat-card"><div class="stat-value">5-15</div><div class="stat-label">Gtok/周</div></div>
+        </div>
+    </div>
+</div>

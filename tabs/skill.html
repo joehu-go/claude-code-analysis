@@ -1,0 +1,39 @@
+<!-- Skill Panel -->
+<div class="content-panel" id="skill">
+    <div class="card">
+        <h2 class="card-title">Skill 机制概述</h2>
+        <p>Claude Code 的 Skill 机制包含多来源发现、灵活加载、安全执行、消息集成和文件支持。</p>
+        <table>
+            <thead><tr><th>来源</th><th>位置</th><th>说明</th></tr></thead>
+            <tbody>
+                <tr><td><span class="inline-code">Bundled</span></td><td>代码注册</td><td>内置skill</td></tr>
+                <tr><td><span class="inline-code">User</span></td><td><code>~/.claude/skills/</code></td><td>用户自定义</td></tr>
+                <tr><td><span class="inline-code">Project</span></td><td><code>.claude/skills/</code></td><td>项目级</td></tr>
+                <tr><td><span class="inline-code">MCP</span></td><td>MCP服务器</td><td>协议提供</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">加载流程</h2>
+        <svg class="diagram-svg" id="d3" viewBox="0 0 500 180"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">执行流程</h2>
+        <svg class="diagram-svg" id="d4" viewBox="0 0 550 180"></svg>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">渐进式披露</h2>
+        <svg class="diagram-svg" id="d5" viewBox="0 0 500 160"></svg>
+        <div class="highlight-box">
+            <p><strong>Token预算</strong>：context window 的 <strong>1%</strong>，单条最大 <strong>250字符</strong></p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">消息生命周期</h2>
+        <svg class="diagram-svg" id="d10" viewBox="0 0 500 160"></svg>
+    </div>
+</div>
