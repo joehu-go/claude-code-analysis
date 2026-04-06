@@ -4,27 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Claude Code 架构设计</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
-
         :root {
             --bg-primary: #0a0a0f;
             --bg-secondary: #12121a;
-            --bg-tertiary: #1a1a2e;
+            --bg-card: rgba(18, 18, 26, 0.95);
             --accent-cyan: #00f5ff;
             --accent-purple: #a855f7;
             --accent-pink: #ec4899;
-            --accent-blue: #3b82f6;
             --text-primary: #e2e8f0;
             --text-secondary: #94a3b8;
-            --glow-cyan: 0 0 20px rgba(0, 245, 255, 0.5);
-            --glow-purple: 0 0 20px rgba(168, 85, 247, 0.5);
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -32,177 +34,118 @@
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
-            overflow-x: hidden;
+            line-height: 1.6;
         }
 
-        .bg-grid {
+        /* Simplified background - no animations */
+        body::before {
+            content: '';
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image:
-                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
+            inset: 0;
+            background:
+                linear-gradient(rgba(0, 245, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
             pointer-events: none;
             z-index: 0;
-        }
-
-        .bg-glow {
-            position: fixed;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.15;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .bg-glow-1 {
-            top: -200px;
-            right: -100px;
-            background: var(--accent-cyan);
-            animation: float 15s ease-in-out infinite;
-        }
-
-        .bg-glow-2 {
-            bottom: -200px;
-            left: -100px;
-            background: var(--accent-purple);
-            animation: float 18s ease-in-out infinite reverse;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0); }
-            50% { transform: translate(30px, 30px); }
         }
 
         header {
             position: relative;
             z-index: 10;
-            padding: 40px 20px 20px;
+            padding: 30px 20px 20px;
             text-align: center;
         }
 
         .logo {
             font-family: 'Orbitron', sans-serif;
-            font-size: 2.5rem;
+            font-size: 2rem;
             font-weight: 900;
             background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            letter-spacing: 4px;
-            margin-bottom: 10px;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
         }
 
         .tagline {
-            font-size: 1rem;
+            font-size: 0.85rem;
             color: var(--text-secondary);
-            letter-spacing: 8px;
+            letter-spacing: 6px;
             text-transform: uppercase;
         }
 
         .tab-container {
             position: relative;
             z-index: 10;
-            max-width: 1200px;
-            margin: 40px auto 0;
-            padding: 0 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 16px;
         }
 
         .tabs {
             display: flex;
             gap: 4px;
-            background: rgba(18, 18, 26, 0.8);
-            padding: 6px;
-            border-radius: 16px;
+            background: var(--bg-card);
+            padding: 4px;
+            border-radius: 12px;
             border: 1px solid rgba(0, 245, 255, 0.1);
-            backdrop-filter: blur(10px);
         }
 
         .tab {
             flex: 1;
-            padding: 16px 24px;
+            padding: 12px 16px;
             background: transparent;
             border: none;
-            border-radius: 12px;
+            border-radius: 8px;
             font-family: 'Rajdhani', sans-serif;
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
             color: var(--text-secondary);
             cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            letter-spacing: 1px;
-        }
-
-        .tab::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(0, 245, 255, 0.1), rgba(168, 85, 247, 0.1));
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: background 0.2s, color 0.2s;
         }
 
         .tab:hover {
             color: var(--text-primary);
-        }
-
-        .tab:hover::before {
-            opacity: 0.5;
+            background: rgba(255, 255, 255, 0.03);
         }
 
         .tab.active {
-            background: linear-gradient(135deg, rgba(0, 245, 255, 0.15), rgba(168, 85, 247, 0.15));
+            background: linear-gradient(135deg, rgba(0, 245, 255, 0.15), rgba(168, 85, 247, 0.1));
             color: var(--accent-cyan);
-            box-shadow: var(--glow-cyan), inset 0 0 20px rgba(0, 245, 255, 0.1);
-        }
-
-        .tab-icon {
-            display: block;
-            font-size: 1.5rem;
-            margin-bottom: 4px;
         }
 
         .content-container {
             position: relative;
             z-index: 10;
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px 60px;
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 16px 40px;
         }
 
         .content-panel {
             display: none;
-            animation: fadeIn 0.5s ease;
         }
 
         .content-panel.active {
             display: block;
+            animation: fadeIn 0.3s ease;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         .card {
-            background: linear-gradient(135deg, rgba(18, 18, 26, 0.9), rgba(26, 26, 46, 0.9));
-            border: 1px solid rgba(0, 245, 255, 0.15);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 24px;
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 245, 255, 0.12);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
             position: relative;
-            overflow: hidden;
-            backdrop-filter: blur(10px);
         }
 
         .card::before {
@@ -213,87 +156,72 @@
             right: 0;
             height: 2px;
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+            border-radius: 16px 16px 0 0;
         }
 
         .card-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.4rem;
+            font-size: 1.15rem;
             font-weight: 700;
             color: var(--accent-cyan);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .card-title::before {
             content: '';
-            width: 4px;
-            height: 24px;
+            width: 3px;
+            height: 20px;
             background: linear-gradient(180deg, var(--accent-cyan), var(--accent-purple));
             border-radius: 2px;
         }
 
         h2 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
+            font-size: 1rem;
             color: var(--accent-purple);
-            margin: 30px 0 16px;
-            padding-left: 16px;
-            border-left: 3px solid var(--accent-purple);
+            margin: 24px 0 12px;
+            padding-left: 12px;
+            border-left: 2px solid var(--accent-purple);
         }
 
         h3 {
-            font-family: 'Rajdhani', sans-serif;
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: 600;
             color: var(--accent-cyan);
-            margin: 20px 0 12px;
+            margin: 16px 0 10px;
         }
 
         p {
-            line-height: 1.8;
             color: var(--text-secondary);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
-        strong {
-            color: var(--accent-cyan);
-        }
+        strong { color: var(--accent-cyan); }
 
         pre {
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(0, 245, 255, 0.1);
-            border-radius: 12px;
-            padding: 20px;
-            margin: 16px 0;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 245, 255, 0.08);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
             overflow-x: auto;
-            position: relative;
-        }
-
-        pre::before {
-            content: 'CODE';
-            position: absolute;
-            top: 8px;
-            right: 12px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.65rem;
-            color: rgba(0, 245, 255, 0.4);
-            letter-spacing: 2px;
+            font-size: 0.8rem;
         }
 
         code {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
-            color: #e2e8f0;
-            line-height: 1.6;
+            color: var(--text-primary);
         }
 
         .inline-code {
-            background: rgba(0, 245, 255, 0.1);
-            border: 1px solid rgba(0, 245, 255, 0.2);
-            border-radius: 6px;
-            padding: 2px 8px;
+            background: rgba(0, 245, 255, 0.08);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+            border-radius: 4px;
+            padding: 1px 6px;
             font-size: 0.85em;
             color: var(--accent-cyan);
         }
@@ -301,133 +229,66 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 16px 0;
-            font-size: 0.95rem;
+            margin: 12px 0;
+            font-size: 0.9rem;
         }
 
         th {
-            background: rgba(0, 245, 255, 0.1);
+            background: rgba(0, 245, 255, 0.08);
             color: var(--accent-cyan);
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             font-weight: 600;
-            padding: 14px 16px;
+            padding: 10px 12px;
             text-align: left;
-            letter-spacing: 1px;
-            border-bottom: 2px solid rgba(0, 245, 255, 0.3);
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.2);
         }
 
         td {
-            padding: 12px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
             color: var(--text-secondary);
         }
 
         tr:hover td {
-            background: rgba(0, 245, 255, 0.03);
+            background: rgba(0, 245, 255, 0.02);
         }
 
-        ul, ol {
-            padding-left: 24px;
-            margin: 12px 0;
+        ul {
+            padding-left: 20px;
+            margin: 10px 0;
         }
 
         li {
             color: var(--text-secondary);
-            line-height: 1.8;
             margin-bottom: 6px;
         }
 
-        li::marker {
-            color: var(--accent-cyan);
-        }
+        li::marker { color: var(--accent-cyan); }
 
         .highlight-box {
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(0, 245, 255, 0.1));
-            border-left: 4px solid var(--accent-purple);
-            border-radius: 0 12px 12px 0;
-            padding: 20px;
-            margin: 20px 0;
-        }
-
-        .flow-container {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin: 20px 0;
-        }
-
-        .flow-step {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 16px 20px;
-            background: rgba(18, 18, 26, 0.8);
-            border: 1px solid rgba(0, 245, 255, 0.1);
-            border-radius: 12px;
-            position: relative;
-        }
-
-        .flow-step::after {
-            content: '';
-            position: absolute;
-            bottom: -13px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 12px;
-            background: linear-gradient(180deg, var(--accent-cyan), transparent);
-        }
-
-        .flow-step:last-child::after {
-            display: none;
-        }
-
-        .flow-number {
-            width: 32px;
-            height: 32px;
-            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            font-size: 0.9rem;
-            color: var(--bg-primary);
-            flex-shrink: 0;
-        }
-
-        .flow-content {
-            flex: 1;
-        }
-
-        .flow-title {
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .flow-desc {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.08), rgba(0, 245, 255, 0.05));
+            border-left: 3px solid var(--accent-purple);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 16px;
+            margin: 14px 0;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin: 20px 0;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 14px 0;
         }
 
         .stat-card {
             background: rgba(18, 18, 26, 0.8);
             border: 1px solid rgba(0, 245, 255, 0.1);
-            border-radius: 16px;
-            padding: 24px;
+            border-radius: 10px;
+            padding: 16px;
             text-align: center;
             position: relative;
-            overflow: hidden;
         }
 
         .stat-card::before {
@@ -436,30 +297,30 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 3px;
+            height: 2px;
             background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
         }
 
         .stat-value {
             font-family: 'Orbitron', sans-serif;
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: var(--accent-cyan);
-            margin-bottom: 8px;
         }
 
         .stat-label {
-            font-size: 0.9rem;
+            font-size: 0.75rem;
             color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
+            margin-top: 4px;
         }
 
-        /* SVG Diagram Styles */
+        /* SVG - CSS only, no JS blur */
         .diagram-svg {
             width: 100%;
-            max-width: 800px;
-            margin: 20px auto;
+            max-width: 700px;
+            margin: 16px auto;
             display: block;
         }
 
@@ -467,1841 +328,414 @@
             font-family: 'Rajdhani', sans-serif;
         }
 
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: var(--bg-secondary);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, var(--accent-cyan), var(--accent-purple));
-            border-radius: 4px;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
 
         footer {
             position: relative;
             z-index: 10;
             text-align: center;
-            padding: 40px 20px;
+            padding: 30px 20px;
             border-top: 1px solid rgba(0, 245, 255, 0.1);
-            margin-top: 40px;
+            margin-top: 30px;
         }
 
-        footer p {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        footer a {
-            color: var(--accent-cyan);
-            text-decoration: none;
-        }
+        footer p { font-size: 0.8rem; color: var(--text-secondary); }
+        footer a { color: var(--accent-cyan); text-decoration: none; }
 
         @media (max-width: 768px) {
-            .logo {
-                font-size: 1.8rem;
-            }
-
-            .tabs {
-                flex-direction: column;
-            }
-
-            .tab {
-                text-align: center;
-            }
-
-            .tab-icon {
-                display: inline;
-                margin-right: 8px;
-                margin-bottom: 0;
-            }
-
-            table {
-                font-size: 0.85rem;
-            }
-
-            th, td {
-                padding: 10px 12px;
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        @keyframes scanline {
-            0% { transform: translateY(-100%); }
-            100% { transform: translateY(100vh); }
-        }
-
-        .scanline {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
-            opacity: 0.3;
-            animation: scanline 8s linear infinite;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        .version-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(0, 245, 255, 0.1);
-            border: 1px solid rgba(0, 245, 255, 0.3);
-            border-radius: 20px;
-            padding: 6px 14px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.75rem;
-            color: var(--accent-cyan);
-            margin-top: 16px;
-        }
-
-        .version-badge::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: var(--accent-cyan);
-            border-radius: 50%;
-            animation: pulse 2s ease-in-out infinite;
+            .logo { font-size: 1.5rem; }
+            .tabs { flex-direction: column; }
+            .tab { text-align: center; }
+            table { font-size: 0.8rem; }
         }
     </style>
 </head>
 <body>
-    <div class="bg-grid"></div>
-    <div class="bg-glow bg-glow-1"></div>
-    <div class="bg-glow bg-glow-2"></div>
-    <div class="scanline"></div>
-
     <header>
         <h1 class="logo">CLAUDE CODE</h1>
-        <p class="tagline">Architecture Design Documentation</p>
-        <div class="version-badge">v2026.04</div>
+        <p class="tagline">Architecture Documentation</p>
     </header>
 
     <div class="tab-container">
         <div class="tabs">
-            <button class="tab active" data-tab="multi-agent">
-                <span class="tab-icon">&#x2699;</span>
-                Multi-Agent
-            </button>
-            <button class="tab" data-tab="skill">
-                <span class="tab-icon">&#x2728;</span>
-                Skill Mechanism
-            </button>
-            <button class="tab" data-tab="context">
-                <span class="tab-icon">&#x1F4DD;</span>
-                Context Compression
-            </button>
+            <button class="tab active" data-tab="multi-agent">Multi-Agent</button>
+            <button class="tab" data-tab="skill">Skill Mechanism</button>
+            <button class="tab" data-tab="context">Context Compression</button>
         </div>
     </div>
 
     <div class="content-container">
-        <!-- Multi-Agent Architecture Panel -->
+        <!-- Multi-Agent Panel -->
         <div class="content-panel active" id="multi-agent">
             <div class="card">
                 <h2 class="card-title">多Agent架构概述</h2>
-                <p>Claude Code的多Agent设计并非为了"并行计算"或"负载分担"，其核心思想是<strong>通过进程级隔离解决上下文污染问题</strong>。</p>
-
-                <h3>问题背景</h3>
-                <ul>
-                    <li><strong>长对话导致上下文膨胀</strong>：多轮工具调用后，历史消息累积，模型容易"迷失"在冗余信息中</li>
-                    <li><strong>单一Agent职责模糊</strong>：既要做研究、又要写代码、还要做规划，prompt中的指令相互干扰</li>
-                    <li><strong>CLAUDE.md规则冲突</strong>：子任务可能继承不适合的编码规范、项目规则</li>
-                </ul>
-
+                <p>Claude Code的多Agent设计核心思想是<strong>通过进程级隔离解决上下文污染问题</strong>。</p>
                 <h3>三层隔离策略</h3>
                 <table>
-                    <thead>
-                        <tr>
-                            <th>隔离维度</th>
-                            <th>实现方式</th>
-                            <th>目的</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>隔离维度</th><th>实现方式</th><th>目的</th></tr></thead>
                     <tbody>
-                        <tr>
-                            <td><span class="inline-code">消息级隔离</span></td>
-                            <td>Fork子Agent时，用placeholder替换父的tool_results</td>
-                            <td>切断子Agent对父执行细节的依赖</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">系统提示隔离</span></td>
-                            <td>Explore/Plan设置<code>omitClaudeMd: true</code></td>
-                            <td>移除无关的项目规范</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">工具池隔离</span></td>
-                            <td><code>useExactTools</code>继承父工具，<code>resolveAgentTools</code>过滤权限</td>
-                            <td>按需分配能力</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">文件系统隔离</span></td>
-                            <td><code>isolation: 'worktree'</code>创建独立git worktree</td>
-                            <td>防止并发写入冲突</td>
-                        </tr>
+                        <tr><td>消息级隔离</td><td>Fork子Agent时用placeholder替换tool_results</td><td>切断子Agent对父执行细节的依赖</td></tr>
+                        <tr><td>系统提示隔离</td><td>Explore/Plan设置<code>omitClaudeMd: true</code></td><td>移除无关的项目规范</td></tr>
+                        <tr><td>工具池隔离</td><td><code>useExactTools</code>继承父工具</td><td>按需分配能力</td></tr>
+                        <tr><td>文件系统隔离</td><td><code>isolation: 'worktree'</code></td><td>防止并发写入冲突</td></tr>
                     </tbody>
                 </table>
             </div>
 
             <div class="card">
                 <h2 class="card-title">Fork vs Teammate</h2>
-                <svg class="diagram-svg" id="diagram-fork-teammate" viewBox="0 0 700 320"></svg>
+                <svg class="diagram-svg" id="d1" viewBox="0 0 650 200"></svg>
             </div>
 
             <div class="card">
                 <h2 class="card-title">Agent类型体系</h2>
-
-                <h3>内置Agent类型</h3>
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Agent</th>
-                            <th>用途</th>
-                            <th>关键属性</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>Agent</th><th>用途</th><th>关键属性</th></tr></thead>
                     <tbody>
-                        <tr>
-                            <td><span class="inline-code">general-purpose</span></td>
-                            <td>默认复杂任务</td>
-                            <td><code>tools: ['*']</code></td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">Explore</span></td>
-                            <td>快速只读搜索</td>
-                            <td><code>omitClaudeMd: true</code>, one-shot</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">Plan</span></td>
-                            <td>实现计划设计</td>
-                            <td><code>omitClaudeMd: true</code>, one-shot</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">StatusLineSetup</span></td>
-                            <td>状态行配置</td>
-                            <td>-</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">ClaudeCodeGuide</span></td>
-                            <td>CLI使用引导</td>
-                            <td>仅非SDK版本</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">Verification</span></td>
-                            <td>验证Agent</td>
-                            <td>GrowthBook门控</td>
-                        </tr>
+                        <tr><td><span class="inline-code">general-purpose</span></td><td>默认复杂任务</td><td><code>tools: ['*']</code></td></tr>
+                        <tr><td><span class="inline-code">Explore</span></td><td>快速只读搜索</td><td><code>omitClaudeMd: true</code>, one-shot</td></tr>
+                        <tr><td><span class="inline-code">Plan</span></td><td>实现计划设计</td><td><code>omitClaudeMd: true</code>, one-shot</td></tr>
+                        <tr><td><span class="inline-code">Verification</span></td><td>验证Agent</td><td>GrowthBook门控</td></tr>
                     </tbody>
                 </table>
-
-                <h3>One-Shot Agent优化</h3>
-                <p>定义为one-shot的Agent类型执行一次后直接返回报告，不支持<code>SendMessage</code>继续对话。</p>
                 <div class="highlight-box">
-                    <p><strong>优化效果</strong>：one-shot Agent不发送agentId，节省约 <strong>135 chars × 34M次调用/周</strong></p>
+                    <p><strong>优化效果</strong>：one-shot Agent节省约 <strong>135 chars × 34M次调用/周</strong></p>
                 </div>
             </div>
 
             <div class="card">
-                <h2 class="card-title">Fork子Agent机制</h2>
-
-                <h3>Fork触发条件</h3>
-                <pre><code>func IsForkSubagentEnabled() bool {
-    if !feature("FORK_SUBAGENT") {
-        return false
-    }
-    if IsCoordinatorMode() {
-        return false  <span style="color: #a855f7;">// Coordinator模式禁用fork</span>
-    }
-    if GetIsNonInteractiveSession() {
-        return false  <span style="color: #a855f7;">// 非交互会话禁用fork</span>
-    }
-    return true
-}</code></pre>
-
-                <h3>Fork消息构建核心</h3>
-                <p>构建Fork子Agent的消息链时，所有占位符文本相同，支持多子Agent共享prompt cache：</p>
-                <pre><code>const ForkPlaceholderResult = <span style="color: #00f5ff;">"Fork started — processing in background"</span>
-
-<span style="color: #a855f7;">// 用占位符构建tool_result blocks</span>
-toolResultBlocks := make([]ContentBlock, len(toolUseBlocks))
-for i, block := range toolUseBlocks {
-    toolResultBlocks[i] = ContentBlock{
-        Type:      <span style="color: #00f5ff;">"tool_result"</span>,
-        ToolUseId: block.Id,
-        Content: []TextBlock{
-            {Type: <span style="color: #00f5ff;">"text"</span>, Text: ForkPlaceholderResult},
-        },
-    }
-}</code></pre>
-
-                <h3>子Agent指令 (Boilerplate)</h3>
-                <p>Fork子Agent必须严格遵循输出格式：</p>
-                <pre><code><span style="color: #00f5ff;">Scope:</span> &lt;echo back your assigned scope&gt;
-<span style="color: #00f5ff;">Result:</span> &lt;the answer or key findings&gt;
-<span style="color: #00f5ff;">Key files:</span> &lt;relevant file paths&gt;
-<span style="color: #00f5ff;">Files changed:</span> &lt;list with commit hash&gt;
-<span style="color: #00f5ff;">Issues:</span> &lt;list — include only if problems found&gt;</code></pre>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">任务调度体系</h2>
-
-                <h3>任务执行流程</h3>
-                <svg class="diagram-svg" id="diagram-task-flow" viewBox="0 0 600 280"></svg>
-
-                <h3>生命周期状态转换</h3>
-                <ul>
-                    <li><strong>RegisterAsyncAgent()</strong>：status: running</li>
-                    <li><strong>CompleteAgentTask()</strong>：status: completed, evictAfter: PANEL_GRACE_MS</li>
-                    <li><strong>FailAgentTask()</strong>：status: failed</li>
-                    <li><strong>KillAsyncAgent()</strong>：status: killed, abortController.Abort()</li>
-                    <li><strong>BackgroundAgentTask()</strong>：isBackgrounded: true</li>
-                </ul>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">隔离级别对比</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>维度</th>
-                            <th>Fork</th>
-                            <th>Teammate (In-Process)</th>
-                            <th>Teammate (Tmux)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>进程隔离</strong></td>
-                            <td>&#x2718; 同一进程</td>
-                            <td>&#x2718; 同一进程</td>
-                            <td>&#x2714; 独立tmux pane</td>
-                        </tr>
-                        <tr>
-                            <td><strong>上下文继承</strong></td>
-                            <td>&#x2714; 完整继承</td>
-                            <td>&#x2714; 通过mailbox</td>
-                            <td>&#x2718; 独立会话</td>
-                        </tr>
-                        <tr>
-                            <td><strong>通信方式</strong></td>
-                            <td>直接消息</td>
-                            <td>mailbox</td>
-                            <td>team文件</td>
-                        </tr>
-                        <tr>
-                            <td><strong>工具池</strong></td>
-                            <td>继承父</td>
-                            <td>独立解析</td>
-                            <td>独立解析</td>
-                        </tr>
-                        <tr>
-                            <td><strong>适用场景</strong></td>
-                            <td>后台任务并行</td>
-                            <td>真正独立的"助手"</td>
-                            <td>长时间独立任务</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <h2 class="card-title">任务执行流程</h2>
+                <svg class="diagram-svg" id="d2" viewBox="0 0 550 200"></svg>
             </div>
 
             <div class="card">
                 <h2 class="card-title">关键设计决策</h2>
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-value">135</div>
-                        <div class="stat-label">chars/次 优化</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">34M</div>
-                        <div class="stat-label">调用/周</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">5-15</div>
-                        <div class="stat-label">Gtok/周 节省</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">1-3</div>
-                        <div class="stat-label">Gtok/周 (omitGit)</div>
-                    </div>
+                    <div class="stat-card"><div class="stat-value">135</div><div class="stat-label">chars/次</div></div>
+                    <div class="stat-card"><div class="stat-value">34M</div><div class="stat-label">调用/周</div></div>
+                    <div class="stat-card"><div class="stat-value">5-15</div><div class="stat-label">Gtok/周</div></div>
                 </div>
-
                 <table>
-                    <thead>
-                        <tr>
-                            <th>场景</th>
-                            <th>决策</th>
-                            <th>原因</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>场景</th><th>决策</th><th>原因</th></tr></thead>
                     <tbody>
-                        <tr>
-                            <td>Fork消息构建</td>
-                            <td>用相同placeholder文本替换tool_results</td>
-                            <td>支持多子Agent共享prompt cache</td>
-                        </tr>
-                        <tr>
-                            <td>System prompt传递</td>
-                            <td>字节级传递<code>renderedSystemPrompt</code></td>
-                            <td>避免重算导致GrowthBook状态变化时cache miss</td>
-                        </tr>
-                        <tr>
-                            <td>UseExactTools</td>
-                            <td>Fork时继承父工具池</td>
-                            <td>确保cache-identical API前缀</td>
-                        </tr>
-                        <tr>
-                            <td>递归Fork防护</td>
-                            <td>querySource检查 + 消息扫描</td>
-                            <td>双重防护，第二个作为autocompact的兜底</td>
-                        </tr>
-                        <tr>
-                            <td>Worktree隔离</td>
-                            <td>可选<code>isolation: 'worktree'</code></td>
-                            <td>Git worktree提供文件系统级隔离</td>
-                        </tr>
+                        <tr><td>Fork消息构建</td><td>相同placeholder</td><td>共享prompt cache</td></tr>
+                        <tr><td>UseExactTools</td><td>继承父工具池</td><td>确保API前缀一致</td></tr>
+                        <tr><td>递归Fork防护</td><td>双重检查</td><td>autocompact兜底</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Skill Mechanism Panel -->
+        <!-- Skill Panel -->
         <div class="content-panel" id="skill">
             <div class="card">
                 <h2 class="card-title">Skill 机制概述</h2>
-                <p>Claude Code 的 Skill 机制是一个完整的系统，包含多来源发现、灵活加载、安全执行、消息集成和文件支持。</p>
-
-                <h3>Skill 来源</h3>
+                <p>Claude Code 的 Skill 机制包含多来源发现、灵活加载、安全执行、消息集成和文件支持。</p>
                 <table>
-                    <thead>
-                        <tr>
-                            <th>来源</th>
-                            <th>位置</th>
-                            <th>说明</th>
-                        </tr>
-                    </thead>
+                    <thead><tr><th>来源</th><th>位置</th><th>说明</th></tr></thead>
                     <tbody>
-                        <tr>
-                            <td><span class="inline-code">Bundled Skills</span></td>
-                            <td>代码注册</td>
-                            <td>编译进 CLI 二进制的内置 skill</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">User Skills</span></td>
-                            <td><code>~/.claude/skills/</code></td>
-                            <td>用户自定义 skill</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">Project Skills</span></td>
-                            <td><code>.claude/skills/</code></td>
-                            <td>项目级 skill</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">Managed Skills</span></td>
-                            <td><code>~/.claude/managed/skills/</code></td>
-                            <td>托管策略管理的 skill</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">Plugin Skills</span></td>
-                            <td>插件目录</td>
-                            <td>来自插件的 skill</td>
-                        </tr>
-                        <tr>
-                            <td><span class="inline-code">MCP Skills</span></td>
-                            <td>MCP 服务器</td>
-                            <td>通过 MCP 协议提供的 skill</td>
-                        </tr>
+                        <tr><td><span class="inline-code">Bundled</span></td><td>代码注册</td><td>内置skill</td></tr>
+                        <tr><td><span class="inline-code">User</span></td><td><code>~/.claude/skills/</code></td><td>用户自定义</td></tr>
+                        <tr><td><span class="inline-code">Project</span></td><td><code>.claude/skills/</code></td><td>项目级</td></tr>
+                        <tr><td><span class="inline-code">MCP</span></td><td>MCP服务器</td><td>协议提供</td></tr>
                     </tbody>
                 </table>
             </div>
 
             <div class="card">
-                <h2 class="card-title">Skill 发现与加载</h2>
-
-                <h3>启动时加载流程</h3>
-                <svg class="diagram-svg" id="diagram-skill-load" viewBox="0 0 600 280"></svg>
-
-                <h3>动态发现机制</h3>
-                <p>向上遍历目录，查找 <code>.claude/skills/</code>：</p>
-                <pre><code>func DiscoverSkillDirsForPaths(filePaths []string, cwd string) []string {
-    <span style="color: #a855f7;">// 从文件所在目录向上遍历到 cwd</span>
-    for dir != "" && strings.HasPrefix(dir, resolvedCwd+<span style="color: #00f5ff;">string(filepath.Separator)</span>) {
-        skillDir := filepath.Join(dir, <span style="color: #00f5ff;">".claude"</span>, <span style="color: #00f5ff;">"skills"</span>)
-        <span style="color: #a855f7;">// 找到则添加到列表</span>
-    }
-}</code></pre>
+                <h2 class="card-title">加载流程</h2>
+                <svg class="diagram-svg" id="d3" viewBox="0 0 500 180"></svg>
             </div>
 
             <div class="card">
-                <h2 class="card-title">SkillTool 执行机制</h2>
-
-                <h3>两种执行模式</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>模式</th>
-                            <th>Frontmatter</th>
-                            <th>执行方式</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>inline</strong></td>
-                            <td><code>context: inline</code> 或无</td>
-                            <td>通过 ProcessPromptSlashCommand 展开为用户消息</td>
-                        </tr>
-                        <tr>
-                            <td><strong>fork</strong></td>
-                            <td><code>context: fork</code></td>
-                            <td>在独立子 Agent 中运行</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h3>执行流程</h3>
-                <svg class="diagram-svg" id="diagram-skill-execute" viewBox="0 0 600 320"></svg>
+                <h2 class="card-title">执行流程</h2>
+                <svg class="diagram-svg" id="d4" viewBox="0 0 550 180"></svg>
             </div>
 
             <div class="card">
-                <h2 class="card-title">渐进式披露机制</h2>
-
-                <h3>三层披露结构</h3>
-                <svg class="diagram-svg" id="diagram-progressive" viewBox="0 0 600 280"></svg>
-
-                <h3>为什么需要渐进式披露</h3>
-                <ul>
-                    <li><strong>Token 成本控制</strong>：全部 skill 内容注入会消耗大量 context window</li>
-                    <li><strong>模型注意力聚焦</strong>：一次性输入大量信息会稀释关键内容</li>
-                    <li><strong>动态性支持</strong>：条件 skill 只在匹配路径时激活</li>
-                </ul>
-
+                <h2 class="card-title">渐进式披露</h2>
+                <svg class="diagram-svg" id="d5" viewBox="0 0 500 160"></svg>
                 <div class="highlight-box">
-                    <p><strong>Token 预算配置</strong>：</p>
-                    <ul>
-                        <li>预算：context window 的 <strong>1%</strong>（约 2000 token = 8000 字符）</li>
-                        <li>单条最大：<strong>250 字符</strong></li>
-                    </ul>
+                    <p><strong>Token预算</strong>：context window 的 <strong>1%</strong>，单条最大 <strong>250字符</strong></p>
                 </div>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">消息生命周期</h2>
-                <svg class="diagram-svg" id="diagram-message-lifecycle" viewBox="0 0 600 300"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">设计原则总结</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>原则</th>
-                            <th>实现</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>按需加载</strong></td>
-                            <td>只有调用的 skill 才加载完整内容</td>
-                        </tr>
-                        <tr>
-                            <td><strong>预算控制</strong></td>
-                            <td>listing 严格限制在 1% context window</td>
-                        </tr>
-                        <tr>
-                            <td><strong>分层信息</strong></td>
-                            <td>描述 → 内容 → 引用文件</td>
-                        </tr>
-                        <tr>
-                            <td><strong>动态发现</strong></td>
-                            <td>条件 skill + 动态目录</td>
-                        </tr>
-                        <tr>
-                            <td><strong>来源感知</strong></td>
-                            <td>bundled 永不截断，插件需要显式描述</td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </div>
 
-        <!-- Context Compression Panel -->
+        <!-- Context Panel -->
         <div class="content-panel" id="context">
             <div class="card">
                 <h2 class="card-title">上下文压缩概述</h2>
-                <p>Claude Code 实现了一套多层次的上下文压缩系统，用于管理长对话带来的 token 消耗。这套系统通过多层防御确保对话不会超出模型的上下文窗口限制。</p>
-
-                <h3>设计理念</h3>
+                <p>多层次压缩系统，管理长对话带来的 token 消耗。</p>
                 <ul>
                     <li><strong>渐进式压缩</strong>：从轻量到重量，逐层递进</li>
-                    <li><strong>预防优先</strong>：在超限前主动压缩，而非事后补救</li>
-                    <li><strong>选择性保留</strong>：保留最新上下文，压缩旧内容</li>
-                    <li><strong>可恢复性</strong>：多种兜底机制应对边界情况</li>
+                    <li><strong>预防优先</strong>：在超限前主动压缩</li>
+                    <li><strong>可恢复性</strong>：多种兜底机制</li>
                 </ul>
             </div>
 
             <div class="card">
-                <h2 class="card-title">API Round 分组机制</h2>
-                <p><strong>API Round</strong> 代表一次完整的请求-响应周期。当模型产生一个新的 assistant 消息时，表示上一轮结束，新一轮开始。</p>
-                <svg class="diagram-svg" id="diagram-api-round" viewBox="0 0 600 200"></svg>
+                <h2 class="card-title">API Round 分组</h2>
+                <svg class="diagram-svg" id="d6" viewBox="0 0 550 140"></svg>
             </div>
 
             <div class="card">
                 <h2 class="card-title">多层压缩机制</h2>
-
-                <h3>1. Snip Compact (历史剪裁)</h3>
-                <p><strong>设计目标</strong>：最轻量级的压缩机制，在不调用模型的情况下快速释放 token 空间。</p>
-                <ul>
-                    <li>从最旧的 API Round 开始删除</li>
-                    <li>保留最新的上下文</li>
-                    <li>直到 token 数量低于阈值</li>
-                </ul>
-                <div class="highlight-box">
-                    <p><strong>特点</strong>：不需要调用模型，执行时机为每轮查询开始时，性能影响极低</p>
-                </div>
-
-                <h3>2. Microcompact (微压缩)</h3>
-                <p><strong>设计目标</strong>：专门针对工具结果（tool results）的压缩，需要理解消息内容的语义。</p>
-
-                <h3>3. Context Collapse (上下文折叠)</h3>
-                <p><strong>设计目标</strong>：不删除消息，而是将消息折叠成摘要。</p>
-                <svg class="diagram-svg" id="diagram-collapse" viewBox="0 0 600 180"></svg>
-
-                <h3>4. Autocompact (自动压缩)</h3>
-                <p><strong>设计目标</strong>：在达到上下文窗口限制之前主动触发压缩，用户无感知。</p>
-
-                <h3>5. Full Compact (完整压缩)</h3>
-                <p><strong>设计目标</strong>：当其他压缩机制不足以解决问题时，执行完整压缩：调用模型生成对话摘要。</p>
+                <table>
+                    <thead><tr><th>阶段</th><th>机制</th><th>方向</th><th>模型调用</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td><span class="inline-code">Snip</span></td><td>删除旧round</td><td>否</td></tr>
+                        <tr><td>2</td><td><span class="inline-code">Microcompact</span></td><td>清理旧工具结果</td><td>否</td></tr>
+                        <tr><td>3</td><td><span class="inline-code">Context Collapse</span></td><td>折叠到摘要</td><td>可选</td></tr>
+                        <tr><td>4</td><td><span class="inline-code">Autocompact</span></td><td>完整摘要</td><td>是</td></tr>
+                        <tr><td>5</td><td><span class="inline-code">API</span></td><td>-</td><td>-</td></tr>
+                        <tr><td>6</td><td><span class="inline-code">Reactive</span></td><td>兜底恢复</td><td>是</td></tr>
+                    </tbody>
+                </table>
             </div>
 
             <div class="card">
                 <h2 class="card-title">阈值层级</h2>
-                <svg class="diagram-svg" id="diagram-threshold" viewBox="0 0 700 160"></svg>
-
-                <h3>阈值配置</h3>
-                <pre><code>const (
-    <span style="color: #00f5ff;">MaxOutputTokensForSummary</span> = 20000  <span style="color: #a855f7;">// 保留给输出的 token 数</span>
-
-    <span style="color: #00f5ff;">AutocompactBufferTokens</span>        = 13000
-    <span style="color: #00f5ff;">WarningThresholdBufferTokens</span>   = 20000
-    <span style="color: #00f5ff;">ErrorThresholdBufferTokens</span>    = 20000
-    <span style="color: #00f5ff;">ManualCompactBufferTokens</span>     = 3000
-
-    <span style="color: #00f5ff;">MaxConsecutiveFailures</span> = 3  <span style="color: #a855f7;">// 断路器限制</span>
-)</code></pre>
+                <svg class="diagram-svg" id="d7" viewBox="0 0 600 120"></svg>
             </div>
 
             <div class="card">
-                <h2 class="card-title">完整执行流程</h2>
-                <svg class="diagram-svg" id="diagram-query-loop" viewBox="0 0 600 320"></svg>
+                <h2 class="card-title">执行流程</h2>
+                <svg class="diagram-svg" id="d8" viewBox="0 0 550 220"></svg>
             </div>
 
             <div class="card">
-                <h2 class="card-title">错误恢复总览</h2>
-                <svg class="diagram-svg" id="diagram-error-recovery" viewBox="0 0 650 350"></svg>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">总结：多层防御系统</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>阶段</th>
-                            <th>机制</th>
-                            <th>方向</th>
-                            <th>模型调用</th>
-                            <th>触发条件</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td><span class="inline-code">Snip</span></td>
-                            <td>删除旧 round</td>
-                            <td>否</td>
-                            <td>每轮</td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td><span class="inline-code">Microcompact</span></td>
-                            <td>清理旧工具结果</td>
-                            <td>否</td>
-                            <td>定时/计数</td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td><span class="inline-code">Context Collapse</span></td>
-                            <td>折叠到摘要</td>
-                            <td>可选</td>
-                            <td>达到阈值</td>
-                        </tr>
-                        <tr>
-                            <td>4</td>
-                            <td><span class="inline-code">Autocompact</span></td>
-                            <td>完整摘要</td>
-                            <td>是</td>
-                            <td>~93% 阈值</td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td><span class="inline-code">API</span></td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>-</td>
-                        </tr>
-                        <tr>
-                            <td>6 (兜底)</td>
-                            <td><span class="inline-code">Reactive</span></td>
-                            <td>摘要+媒体恢复</td>
-                            <td>是</td>
-                            <td>413 错误</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <h2 class="card-title">错误恢复</h2>
+                <svg class="diagram-svg" id="d9" viewBox="0 0 550 200"></svg>
             </div>
         </div>
     </div>
 
     <footer>
-        <p>Claude Code 架构设计文档 &middot; <a href="https://github.com/anthropics/claude-code">GitHub</a></p>
+        <p>Claude Code 架构设计文档</p>
     </footer>
 
     <script>
-        // Diagram rendering functions
-        const colors = {
-            cyan: '#00f5ff',
-            purple: '#a855f7',
-            pink: '#ec4899',
-            blue: '#3b82f6',
-            text: '#e2e8f0',
-            textSecondary: '#94a3b8',
-            bg: 'rgba(18, 18, 26, 0.9)',
-            border: 'rgba(0, 245, 255, 0.3)'
-        };
+    const C = {
+        cyan: '#00f5ff', purple: '#a855f7', pink: '#ec4899', blue: '#3b82f6',
+        text: '#e2e8f0', muted: '#94a3b8', bg: 'rgba(18,18,26,0.95)'
+    };
 
-        function createSVGElement(tag, attrs = {}) {
-            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-            for (const [k, v] of Object.entries(attrs)) {
-                el.setAttribute(k, v);
-            }
-            return el;
-        }
-
-        function drawBox(svg, x, y, w, h, title, subtitle, fillColor, borderColor) {
-            const g = createSVGElement('g');
-
-            // Background
-            const rect = createSVGElement('rect', {
-                x, y, width: w, height: h, rx: 8, ry: 8,
-                fill: fillColor || colors.bg,
-                stroke: borderColor || colors.cyan,
-                'stroke-width': '1.5'
-            });
-            g.appendChild(rect);
-
-            // Glow effect
-            const glow = createSVGElement('rect', {
-                x: x - 2, y: y - 2, width: w + 4, height: h + 4, rx: 10, ry: 10,
-                fill: 'none',
-                stroke: borderColor || colors.cyan,
-                'stroke-width': '2',
-                opacity: '0.3',
-                filter: 'blur(4px)'
-            });
-            g.insertBefore(glow, g.firstChild);
-
-            // Title
-            if (title) {
-                const text = createSVGElement('text', {
-                    x: x + w / 2, y: y + 22,
-                    'text-anchor': 'middle',
-                    fill: borderColor || colors.cyan,
-                    'font-size': '14',
-                    'font-weight': '600',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                text.textContent = title;
-                g.appendChild(text);
-            }
-
-            // Subtitle
-            if (subtitle) {
-                const lines = subtitle.split('\n');
-                lines.forEach((line, i) => {
-                    const text = createSVGElement('text', {
-                        x: x + 12, y: y + 45 + i * 18,
-                        fill: colors.textSecondary,
-                        'font-size': '12',
-                        'font-family': 'Rajdhani, sans-serif'
-                    });
-                    text.textContent = line;
-                    g.appendChild(text);
-                });
-            }
-
-            svg.appendChild(g);
-            return g;
-        }
-
-        function drawArrow(svg, x1, y1, x2, y2, label) {
-            const g = createSVGElement('g');
-
-            // Line
-            const line = createSVGElement('line', {
-                x1, y1, x2, y2,
-                stroke: colors.cyan,
-                'stroke-width': '2',
-                'stroke-dasharray': '4,4',
-                opacity: '0.6'
-            });
-            g.appendChild(line);
-
-            // Arrow head
-            const marker = createSVGElement('polygon', {
-                points: `${x2},${y2} ${x2-6},${y2-4} ${x2-6},${y2+4}`,
-                fill: colors.cyan,
-                opacity: '0.8'
-            });
-            g.appendChild(marker);
-
-            // Label
-            if (label) {
-                const text = createSVGElement('text', {
-                    x: (x1 + x2) / 2,
-                    y: (y1 + y2) / 2 - 8,
-                    'text-anchor': 'middle',
-                    fill: colors.textSecondary,
-                    'font-size': '11',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                text.textContent = label;
-                g.appendChild(text);
-            }
-
-            svg.appendChild(g);
-        }
-
-        function drawConnector(svg, fromBox, toBox, fromIdx, toIdx, label) {
-            const fx = fromBox.getBBox().x + fromBox.getBBox().width;
-            const fy = fromBox.getBBox().y + fromBox.getBBox().height / 2 + fromIdx * 30 - 15;
-            const tx = toBox.getBBox().x;
-            const ty = toBox.getBBox().y + toBox.getBBox().height / 2 + toIdx * 30 - 15;
-
-            const g = createSVGElement('g');
-
-            // Horizontal line with arrow
-            const midX = fx + (tx - fx) / 2;
-            const path = createSVGElement('path', {
-                d: `M ${fx} ${fy} L ${midX} ${fy} L ${midX} ${ty} L ${tx} ${ty}`,
-                fill: 'none',
-                stroke: colors.cyan,
-                'stroke-width': '2',
-                opacity: '0.6'
-            });
-            g.appendChild(path);
-
-            // Arrow head
-            const arrow = createSVGElement('polygon', {
-                points: `${tx},${ty} ${tx-6},${ty-4} ${tx-6},${ty+4}`,
-                fill: colors.cyan,
-                opacity: '0.8'
-            });
-            g.appendChild(arrow);
-
-            // Label
-            if (label) {
-                const text = createSVGElement('text', {
-                    x: midX + 10,
-                    y: (fy + ty) / 2,
-                    fill: colors.textSecondary,
-                    'font-size': '11',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                text.textContent = label;
-                g.appendChild(text);
-            }
-
-            svg.appendChild(g);
-        }
-
-        // Fork vs Teammate Diagram
-        function drawForkTeammateDiagram() {
-            const svg = document.getElementById('diagram-fork-teammate');
-            if (!svg) return;
-
-            // Header
-            const header = createSVGElement('text', {
-                x: 350, y: 30,
-                'text-anchor': 'middle',
-                fill: colors.purple,
-                'font-size': '16',
-                'font-weight': '700',
-                'font-family': 'Orbitron, sans-serif'
-            });
-            header.textContent = '上下文隔离策略';
-            svg.appendChild(header);
-
-            // Fork Box (Left)
-            const forkBox = drawBox(svg, 40, 60, 280, 200, 'Fork (轻量级)', '继承父完整上下文\n字节级API前缀一致\n用于后台任务并行化\n无 SendMessage 支持', colors.cyan);
-
-            // Teammate Box (Right)
-            const teammateBox = drawBox(svg, 380, 60, 280, 200, 'Teammate (重量级)', '独立进程/独立上下文\n通过mailbox/team文件通信\n用于真正独立的"助手"\n支持 SendMessage 持续对话', colors.pink);
-            teammateBox.querySelector('rect:nth-child(2)').setAttribute('stroke', colors.pink);
-            teammateBox.querySelector('rect:nth-child(2)').nextSibling.setAttribute('stroke', colors.pink);
-        }
-
-        // Task Flow Diagram
-        function drawTaskFlowDiagram() {
-            const svg = document.getElementById('diagram-task-flow');
-            if (!svg) return;
-
+    // Pre-rendered SVG diagrams - rendered once, cached
+    const diagrams = {
+        d1: () => {
+            const svg = document.getElementById('d1');
+            if (!svg || svg.children.length) return;
+            svg.innerHTML = `
+                <text x="325" y="25" text-anchor="middle" fill="${C.purple}" font-size="14" font-weight="600" font-family="Orbitron">上下文隔离策略</text>
+                <rect x="30" y="45" width="270" height="130" rx="8" fill="${C.bg}" stroke="${C.cyan}" stroke-width="1.5"/>
+                <text x="165" y="68" text-anchor="middle" fill="${C.cyan}" font-size="13" font-weight="600">Fork (轻量级)</text>
+                <text x="50" y="92" fill="${C.muted}" font-size="11" font-family="Rajdhani">继承父完整上下文</text>
+                <text x="50" y="110" fill="${C.muted}" font-size="11" font-family="Rajdhani">字节级API前缀一致</text>
+                <text x="50" y="128" fill="${C.muted}" font-size="11" font-family="Rajdhani">后台任务并行化</text>
+                <text x="50" y="146" fill="${C.muted}" font-size="11" font-family="Rajdhani">无 SendMessage 支持</text>
+                <rect x="350" y="45" width="270" height="130" rx="8" fill="${C.bg}" stroke="${C.pink}" stroke-width="1.5"/>
+                <text x="485" y="68" text-anchor="middle" fill="${C.pink}" font-size="13" font-weight="600">Teammate (重量级)</text>
+                <text x="370" y="92" fill="${C.muted}" font-size="11" font-family="Rajdhani">独立进程/独立上下文</text>
+                <text x="370" y="110" fill="${C.muted}" font-size="11" font-family="Rajdhani">通过mailbox/team文件通信</text>
+                <text x="370" y="128" fill="${C.muted}" font-size="11" font-family="Rajdhani">真正独立的"助手"</text>
+                <text x="370" y="146" fill="${C.muted}" font-size="11" font-family="Rajdhani">支持 SendMessage 持续对话</text>
+            `;
+        },
+        d2: () => {
+            const svg = document.getElementById('d2');
+            if (!svg || svg.children.length) return;
             const steps = [
-                { title: '路由判断', desc: 'fork / subagent_type / team' },
-                { title: '参数准备', desc: 'forkParentSystemPrompt' },
-                { title: '执行分发', desc: 'Async / Sync' },
-                { title: '状态转换', desc: 'running → completed/failed/killed' }
+                { t: '路由判断', d: 'fork / subagent_type / team' },
+                { t: '参数准备', d: 'forkParentSystemPrompt' },
+                { t: '执行分发', d: 'Async / Sync' },
+                { t: '状态转换', d: 'running → completed/failed/killed' }
             ];
-
-            steps.forEach((step, i) => {
-                const y = 30 + i * 65;
-                const g = createSVGElement('g');
-
-                // Number circle
-                const circle = createSVGElement('circle', {
-                    cx: 30, cy: y + 25, r: 16,
-                    fill: `url(#gradient${i % 2})`,
-                });
-                g.appendChild(circle);
-
-                const num = createSVGElement('text', {
-                    x: 30, y: y + 30,
-                    'text-anchor': 'middle',
-                    fill: '#0a0a0f',
-                    'font-size': '14',
-                    'font-weight': '700',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                num.textContent = i + 1;
-                g.appendChild(num);
-
-                // Content box
-                const box = createSVGElement('rect', {
-                    x: 60, y: y, width: 500, height: 50, rx: 8,
-                    fill: colors.bg,
-                    stroke: colors.border,
-                    'stroke-width': '1'
-                });
-                g.appendChild(box);
-
-                const title = createSVGElement('text', {
-                    x: 75, y: y + 20,
-                    fill: colors.text,
-                    'font-size': '14',
-                    'font-weight': '600',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                title.textContent = step.title;
-                g.appendChild(title);
-
-                const desc = createSVGElement('text', {
-                    x: 75, y: y + 38,
-                    fill: colors.textSecondary,
-                    'font-size': '12',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                desc.textContent = step.desc;
-                g.appendChild(desc);
-
-                // Arrow down (except last)
-                if (i < steps.length - 1) {
-                    const arrow = createSVGElement('path', {
-                        d: `M 30 ${y + 52} L 30 ${y + 58}`,
-                        stroke: colors.cyan,
-                        'stroke-width': '2',
-                        opacity: '0.5'
-                    });
-                    g.appendChild(arrow);
-                }
-
-                svg.appendChild(g);
+            let html = '';
+            steps.forEach((s, i) => {
+                const y = 20 + i * 45;
+                html += `<circle cx="25" cy="${y + 18}" r="12" fill="${C.cyan}" opacity="0.2" stroke="${C.cyan}" stroke-width="1.5"/>`;
+                html += `<text x="25" y="${y + 22}" text-anchor="middle" fill="${C.cyan}" font-size="11" font-weight="700" font-family="Orbitron">${i+1}</text>`;
+                html += `<rect x="45" y="${y}" width="480" height="36" rx="6" fill="${C.bg}" stroke="${C.cyan}" stroke-width="1"/>`;
+                html += `<text x="60" y="${y + 15}" fill="${C.text}" font-size="12" font-weight="600" font-family="Rajdhani">${s.t}</text>`;
+                html += `<text x="60" y="${y + 29}" fill="${C.muted}" font-size="10" font-family="Rajdhani">${s.d}</text>`;
+                if (i < 3) html += `<line x1="25" y1="${y + 38}" x2="25" y2="${y + 42}" stroke="${C.cyan}" stroke-width="1.5" opacity="0.4"/>`;
             });
-
-            // Add gradients
-            const defs = createSVGElement('defs');
-            ['gradient0', 'gradient1'].forEach((id, i) => {
-                const grad = createSVGElement('linearGradient', { id, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
-                const stop1 = createSVGElement('stop', { offset: '0%', 'stop-color': colors.cyan });
-                const stop2 = createSVGElement('stop', { offset: '100%', 'stop-color': colors.purple });
-                grad.appendChild(stop1);
-                grad.appendChild(stop2);
-                defs.appendChild(grad);
+            svg.innerHTML = html;
+        },
+        d3: () => {
+            const svg = document.getElementById('d3');
+            if (!svg || svg.children.length) return;
+            const steps = ['GetCommands(cwd) 聚合所有来源', 'GetSkillDirCommands 扫描目录', '解析 SKILL.md frontmatter', 'CreateSkillCommand 创建对象'];
+            let html = '';
+            steps.forEach((s, i) => {
+                const y = 20 + i * 40;
+                html += `<circle cx="25" cy="${y + 15}" r="10" fill="${C.purple}"/>`;
+                html += `<text x="25" y="${y + 19}" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Orbitron">${i+1}</text>`;
+                html += `<rect x="45" y="${y}" width="440" height="30" rx="5" fill="rgba(168,85,247,0.1)" stroke="${C.purple}" stroke-width="1"/>`;
+                html += `<text x="55" y="${y + 20}" fill="${C.text}" font-size="11" font-family="Rajdhani">${s}</text>`;
             });
-            svg.insertBefore(defs, svg.firstChild);
-        }
-
-        // Skill Load Diagram
-        function drawSkillLoadDiagram() {
-            const svg = document.getElementById('diagram-skill-load');
-            if (!svg) return;
-
+            svg.innerHTML = html;
+        },
+        d4: () => {
+            const svg = document.getElementById('d4');
+            if (!svg || svg.children.length) return;
             const steps = [
-                'GetCommands(cwd) 聚合所有来源',
-                'GetSkillDirCommands 扫描目录',
-                '解析 SKILL.md frontmatter',
-                'CreateSkillCommand 创建对象'
+                { t: 'ValidateInput', d: 'FindCommand / CheckPermissions', c: C.cyan },
+                { t: 'Context === "fork"', d: 'ExecuteForkedSkill → 子Agent', c: C.pink },
+                { t: 'Context === "inline"', d: 'ProcessPromptSlashCommand', c: C.purple },
+                { t: 'ToolResult', d: '{ Data, NewMessages }', c: C.blue }
             ];
-
-            steps.forEach((step, i) => {
-                const y = 30 + i * 60;
-                const g = createSVGElement('g');
-
-                const circle = createSVGElement('circle', {
-                    cx: 30, cy: y + 20, r: 14,
-                    fill: colors.purple,
-                });
-                g.appendChild(circle);
-
-                const num = createSVGElement('text', {
-                    x: 30, y: y + 25,
-                    'text-anchor': 'middle',
-                    fill: '#fff',
-                    'font-size': '12',
-                    'font-weight': '700',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                num.textContent = i + 1;
-                g.appendChild(num);
-
-                const box = createSVGElement('rect', {
-                    x: 55, y: y, width: 500, height: 40, rx: 6,
-                    fill: 'rgba(168, 85, 247, 0.1)',
-                    stroke: colors.purple,
-                    'stroke-width': '1'
-                });
-                g.appendChild(box);
-
-                const text = createSVGElement('text', {
-                    x: 70, y: y + 26,
-                    fill: colors.text,
-                    'font-size': '13',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                text.textContent = step;
-                g.appendChild(text);
-
-                if (i < steps.length - 1) {
-                    const arrow = createSVGElement('line', {
-                        x1: 30, y1: y + 36, x2: 30, y2: y + 52,
-                        stroke: colors.purple,
-                        'stroke-width': '2',
-                        'stroke-dasharray': '3,3',
-                        opacity: '0.5'
-                    });
-                    g.appendChild(arrow);
-                }
-
-                svg.appendChild(g);
+            let html = '';
+            steps.forEach((s, i) => {
+                const y = 15 + i * 42;
+                html += `<rect x="25" y="${y}" width="500" height="35" rx="6" fill="${C.bg}" stroke="${s.c}" stroke-width="1.5"/>`;
+                html += `<text x="40" y="${y + 14}" fill="${s.c}" font-size="11" font-weight="600" font-family="Rajdhani">${s.t}</text>`;
+                html += `<text x="40" y="${y + 28}" fill="${C.muted}" font-size="10" font-family="Rajdhani">${s.d}</text>`;
             });
-        }
-
-        // Skill Execute Diagram
-        function drawSkillExecuteDiagram() {
-            const svg = document.getElementById('diagram-skill-execute');
-            if (!svg) return;
-
-            const steps = [
-                { title: 'ValidateInput', desc: 'FindCommand / CheckPermissions', color: colors.cyan },
-                { title: 'Context === "fork"', desc: 'ExecuteForkedSkill → 子Agent', color: colors.pink },
-                { title: 'Context === "inline"', desc: 'ProcessPromptSlashCommand', color: colors.purple },
-                { title: 'ToolResult', desc: '{ Data, NewMessages, ContextModifier }', color: colors.blue }
-            ];
-
-            steps.forEach((step, i) => {
-                const y = 25 + i * 70;
-                const g = createSVGElement('g');
-
-                const rect = createSVGElement('rect', {
-                    x: 30, y: y, width: 540, height: 55, rx: 8,
-                    fill: colors.bg,
-                    stroke: step.color,
-                    'stroke-width': '1.5'
-                });
-                g.appendChild(rect);
-
-                const title = createSVGElement('text', {
-                    x: 50, y: y + 22,
-                    fill: step.color,
-                    'font-size': '14',
-                    'font-weight': '600',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                title.textContent = step.title;
-                g.appendChild(title);
-
-                const desc = createSVGElement('text', {
-                    x: 50, y: y + 42,
-                    fill: colors.textSecondary,
-                    'font-size': '12',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                desc.textContent = step.desc;
-                g.appendChild(desc);
-
-                if (i < steps.length - 1) {
-                    const arrow = createSVGElement('path', {
-                        d: `M 300 ${y + 58} L 300 ${y + 65}`,
-                        stroke: step.color,
-                        'stroke-width': '2',
-                        opacity: '0.4'
-                    });
-                    g.appendChild(arrow);
-                }
-
-                svg.appendChild(g);
-            });
-        }
-
-        // Progressive Disclosure Diagram
-        function drawProgressiveDiagram() {
-            const svg = document.getElementById('diagram-progressive');
-            if (!svg) return;
-
+            svg.innerHTML = html;
+        },
+        d5: () => {
+            const svg = document.getElementById('d5');
+            if (!svg || svg.children.length) return;
             const layers = [
-                { num: '1', title: '发现层', desc: 'Skill 名称 + 简短描述', y: 30, color: colors.cyan },
-                { num: '2', title: '上下文层', desc: 'SKILL.md 完整内容', y: 100, color: colors.purple },
-                { num: '3', title: '动态层', desc: '${CLAUDE_SKILL_DIR}/config.json', y: 170, color: colors.pink }
+                { n: '1', t: '发现层', d: 'Skill 名称 + 简短描述', c: C.cyan, y: 20 },
+                { n: '2', t: '上下文层', d: 'SKILL.md 完整内容', c: C.purple, y: 65 },
+                { n: '3', t: '动态层', d: '${CLAUDE_SKILL_DIR}/config.json', c: C.pink, y: 110 }
             ];
-
-            // Arrow line
-            const line = createSVGElement('line', {
-                x1: 60, y1: 60, x2: 60, y2: 200,
-                stroke: colors.textSecondary,
-                'stroke-width': '2',
-                opacity: '0.3'
+            let html = `<line x1="45" y1="45" x2="45" y2="130" stroke="${C.muted}" stroke-width="2" opacity="0.3"/>`;
+            layers.forEach(l => {
+                html += `<circle cx="45" cy="${l.y + 20}" r="16" fill="${l.c}" opacity="0.15" stroke="${l.c}" stroke-width="1.5"/>`;
+                html += `<text x="45" y="${l.y + 25}" text-anchor="middle" fill="${l.c}" font-size="12" font-weight="700" font-family="Orbitron">${l.n}</text>`;
+                html += `<rect x="70" y="${l.y}" width="410" height="40" rx="6" fill="${C.bg}" stroke="${l.c}" stroke-width="1"/>`;
+                html += `<text x="85" y="${l.y + 15}" fill="${l.c}" font-size="11" font-weight="600" font-family="Rajdhani">Layer ${l.n}: ${l.t}</text>`;
+                html += `<text x="85" y="${l.y + 30}" fill="${C.muted}" font-size="10" font-family="Rajdhani">${l.d}</text>`;
             });
-            svg.appendChild(line);
-
-            layers.forEach(layer => {
-                const g = createSVGElement('g');
-
-                const circle = createSVGElement('circle', {
-                    cx: 60, cy: layer.y + 25, r: 20,
-                    fill: layer.color,
-                    opacity: '0.2',
-                    stroke: layer.color,
-                    'stroke-width': '2'
-                });
-                g.appendChild(circle);
-
-                const num = createSVGElement('text', {
-                    x: 60, y: layer.y + 30,
-                    'text-anchor': 'middle',
-                    fill: layer.color,
-                    'font-size': '14',
-                    'font-weight': '700',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                num.textContent = layer.num;
-                g.appendChild(num);
-
-                const box = createSVGElement('rect', {
-                    x: 100, y: layer.y, width: 450, height: 50, rx: 8,
-                    fill: colors.bg,
-                    stroke: layer.color,
-                    'stroke-width': '1'
-                });
-                g.appendChild(box);
-
-                const title = createSVGElement('text', {
-                    x: 120, y: layer.y + 20,
-                    fill: layer.color,
-                    'font-size': '14',
-                    'font-weight': '600',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                title.textContent = `Layer ${layer.num}: ${layer.title}`;
-                g.appendChild(title);
-
-                const desc = createSVGElement('text', {
-                    x: 120, y: layer.y + 38,
-                    fill: colors.textSecondary,
-                    'font-size': '12',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                desc.textContent = layer.desc;
-                g.appendChild(desc);
-
-                svg.appendChild(g);
-            });
-        }
-
-        // Message Lifecycle Diagram
-        function drawMessageLifecycleDiagram() {
-            const svg = document.getElementById('diagram-message-lifecycle');
-            if (!svg) return;
-
-            const nodes = [
-                { title: '会话开始', desc: '注入 skill_listing', x: 50, y: 30 },
-                { title: '用户请求', desc: '/commit', x: 250, y: 30 },
-                { title: 'SkillTool.Call()', desc: '加载 SKILL.md', x: 450, y: 30 },
-                { title: '模型读取', desc: '理解任务指令', x: 250, y: 130 },
-                { title: '执行任务', desc: '完成工作', x: 450, y: 130 }
-            ];
-
-            // Draw nodes
-            nodes.forEach((node, i) => {
-                const g = createSVGElement('g');
-
-                const rect = createSVGElement('rect', {
-                    x: node.x, y: node.y, width: 180, height: 60, rx: 8,
-                    fill: colors.bg,
-                    stroke: i % 2 === 0 ? colors.cyan : colors.purple,
-                    'stroke-width': '1.5'
-                });
-                g.appendChild(rect);
-
-                const title = createSVGElement('text', {
-                    x: node.x + 90, y: node.y + 25,
-                    'text-anchor': 'middle',
-                    fill: i % 2 === 0 ? colors.cyan : colors.purple,
-                    'font-size': '13',
-                    'font-weight': '600',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                title.textContent = node.title;
-                g.appendChild(title);
-
-                const desc = createSVGElement('text', {
-                    x: node.x + 90, y: node.y + 45,
-                    'text-anchor': 'middle',
-                    fill: colors.textSecondary,
-                    'font-size': '11',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                desc.textContent = node.desc;
-                g.appendChild(desc);
-
-                svg.appendChild(g);
-            });
-
-            // Draw arrows
-            const arrows = [
-                [170, 60, 250, 60],
-                [370, 60, 450, 60],
-                [310, 90, 310, 130],
-                [390, 160, 450, 160]
-            ];
-
-            arrows.forEach(([x1, y1, x2, y2]) => {
-                const arrow = createSVGElement('path', {
-                    d: `M ${x1} ${y1} L ${x2} ${y2}`,
-                    stroke: colors.cyan,
-                    'stroke-width': '2',
-                    fill: 'none',
-                    opacity: '0.5'
-                });
-                svg.appendChild(arrow);
-
-                // Arrow head
-                const head = createSVGElement('polygon', {
-                    points: `${x2},${y2} ${x2-5},${y2-4} ${x2-5},${y2+4}`,
-                    fill: colors.cyan,
-                    opacity: '0.6'
-                });
-                svg.appendChild(head);
-            });
-        }
-
-        // API Round Diagram
-        function drawApiRoundDiagram() {
-            const svg = document.getElementById('diagram-api-round');
-            if (!svg) return;
-
-            // Round 1
-            const g1 = createSVGElement('g');
-            const box1 = createSVGElement('rect', {
-                x: 30, y: 30, width: 240, height: 120, rx: 10,
-                fill: 'rgba(0, 245, 255, 0.1)',
-                stroke: colors.cyan,
-                'stroke-width': '2'
-            });
-            g1.appendChild(box1);
-
-            const label1 = createSVGElement('text', {
-                x: 35, y: 55,
-                fill: colors.cyan,
-                'font-size': '12',
-                'font-weight': '600',
-                'font-family': 'Orbitron, sans-serif'
-            });
-            label1.textContent = 'API Round 1 (ID: a1)';
-            g1.appendChild(label1);
-
-            const msgs1 = ['用户消息', 'Assistant消息', 'Tool_Use', 'Tool_Result'];
-            msgs1.forEach((msg, i) => {
-                const text = createSVGElement('text', {
-                    x: 50, y: 85 + i * 18,
-                    fill: colors.textSecondary,
-                    'font-size': '12',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                text.textContent = `[${msg}]`;
-                g1.appendChild(text);
-            });
-
-            svg.appendChild(g1);
-
-            // Arrow
-            const arrow = createSVGElement('path', {
-                d: 'M 280 90 L 320 90',
-                stroke: colors.purple,
-                'stroke-width': '2',
-                'stroke-dasharray': '5,5',
-                opacity: '0.6'
-            });
-            svg.appendChild(arrow);
-
-            // Round 2
-            const g2 = createSVGElement('g');
-            const box2 = createSVGElement('rect', {
-                x: 330, y: 30, width: 240, height: 120, rx: 10,
-                fill: 'rgba(168, 85, 247, 0.1)',
-                stroke: colors.purple,
-                'stroke-width': '2'
-            });
-            g2.appendChild(box2);
-
-            const label2 = createSVGElement('text', {
-                x: 335, y: 55,
-                fill: colors.purple,
-                'font-size': '12',
-                'font-weight': '600',
-                'font-family': 'Orbitron, sans-serif'
-            });
-            label2.textContent = 'API Round 2 (ID: a2)';
-            g2.appendChild(label2);
-
-            msgs1.forEach((msg, i) => {
-                const text = createSVGElement('text', {
-                    x: 350, y: 85 + i * 18,
-                    fill: colors.textSecondary,
-                    'font-size': '12',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                text.textContent = `[${msg}]`;
-                g2.appendChild(text);
-            });
-
-            svg.appendChild(g2);
-        }
-
-        // Context Collapse Diagram
-        function drawCollapseDiagram() {
-            const svg = document.getElementById('diagram-collapse');
-            if (!svg) return;
-
-            // Before
-            const beforeG = createSVGElement('g');
-            const beforeLabel = createSVGElement('text', {
-                x: 130, y: 25,
-                'text-anchor': 'middle',
-                fill: colors.textSecondary,
-                'font-size': '12',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            beforeLabel.textContent = '传统方式';
-            beforeG.appendChild(beforeLabel);
-
-            const msgs = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'];
-            msgs.forEach((m, i) => {
-                const rect = createSVGElement('rect', {
-                    x: 20 + i * 55, y: 45, width: 45, height: 35, rx: 4,
-                    fill: 'rgba(0, 245, 255, 0.1)',
-                    stroke: colors.cyan,
-                    'stroke-width': '1'
-                });
-                beforeG.appendChild(rect);
-                const text = createSVGElement('text', {
-                    x: 20 + i * 55 + 22, y: 68,
-                    'text-anchor': 'middle',
-                    fill: colors.cyan,
-                    'font-size': '12',
-                    'font-family': 'JetBrains Mono, monospace'
-                });
-                text.textContent = m;
-                beforeG.appendChild(text);
-            });
-            svg.appendChild(beforeG);
-
-            // After
-            const afterG = createSVGElement('g');
-            const afterLabel = createSVGElement('text', {
-                x: 430, y: 25,
-                'text-anchor': 'middle',
-                fill: colors.pink,
-                'font-size': '12',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            afterLabel.textContent = '折叠方式';
-            afterG.appendChild(afterLabel);
-
-            // Summary box
-            const summaryBox = createSVGElement('rect', {
-                x: 330, y: 45, width: 80, height: 80, rx: 6,
-                fill: 'rgba(236, 72, 153, 0.2)',
-                stroke: colors.pink,
-                'stroke-width': '2'
-            });
-            afterG.appendChild(summaryBox);
-            const summaryText = createSVGElement('text', {
-                x: 370, y: 80,
-                'text-anchor': 'middle',
-                fill: colors.pink,
-                'font-size': '11',
-                'font-weight': '600',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            summaryText.textContent = 'Summary';
-            summaryText.textContent += '\n(M1-M8)';
-            afterG.appendChild(summaryText);
-
-            // M9, M10
-            [9, 10].forEach((n, i) => {
-                const rect = createSVGElement('rect', {
-                    x: 430 + i * 60, y: 45, width: 45, height: 35, rx: 4,
-                    fill: 'rgba(0, 245, 255, 0.1)',
-                    stroke: colors.cyan,
-                    'stroke-width': '1'
-                });
-                afterG.appendChild(rect);
-                const text = createSVGElement('text', {
-                    x: 430 + i * 60 + 22, y: 68,
-                    'text-anchor': 'middle',
-                    fill: colors.cyan,
-                    'font-size': '12',
-                    'font-family': 'JetBrains Mono, monospace'
-                });
-                text.textContent = `M${n}`;
-                afterG.appendChild(text);
-            });
-
-            // Arrow
-            const arrow = createSVGElement('path', {
-                d: 'M 250 90 L 320 90',
-                stroke: colors.textSecondary,
-                'stroke-width': '2',
-                'stroke-dasharray': '5,5',
-                opacity: '0.5'
-            });
-            afterG.appendChild(arrow);
-
-            svg.appendChild(afterG);
-        }
-
-        // Threshold Diagram
-        function drawThresholdDiagram() {
-            const svg = document.getElementById('diagram-threshold');
-            if (!svg) return;
-
-            // Background bar
-            const bar = createSVGElement('rect', {
-                x: 50, y: 60, width: 600, height: 40, rx: 20,
-                fill: 'rgba(0, 0, 0, 0.3)',
-                stroke: colors.textSecondary,
-                'stroke-width': '1',
-                opacity: '0.5'
-            });
-            svg.appendChild(bar);
-
-            // Gradient fill
-            const gradient = createSVGElement('linearGradient', {
-                id: 'thresholdGrad', x1: '0%', y1: '0%', x2: '100%', y2: '0%'
-            });
-            const stop1 = createSVGElement('stop', { offset: '0%', 'stop-color': colors.cyan, 'stop-opacity': '0.3' });
-            const stop2 = createSVGElement('stop', { offset: '83%', 'stop-color': colors.purple, 'stop-opacity': '0.5' });
-            const stop3 = createSVGElement('stop', { offset: '93%', 'stop-color': colors.pink, 'stop-opacity': '0.7' });
-            const stop4 = createSVGElement('stop', { offset: '100%', 'stop-color': '#ef4444', 'stop-opacity': '0.9' });
-            gradient.appendChild(stop1);
-            gradient.appendChild(stop2);
-            gradient.appendChild(stop3);
-            gradient.appendChild(stop4);
-            svg.appendChild(gradient);
-
-            const fillBar = createSVGElement('rect', {
-                x: 50, y: 60, width: 600, height: 40, rx: 20,
-                fill: 'url(#thresholdGrad)'
-            });
-            svg.appendChild(fillBar);
-
-            // Labels
-            const labels = [
-                { x: 50, text: '0%', color: colors.textSecondary },
-                { x: 150, text: 'WARNING', color: colors.purple },
-                { x: 300, text: '83%', color: colors.purple },
-                { x: 498, text: 'AUTOCOMPACT', color: colors.pink },
-                { x: 558, text: '93%', color: colors.pink },
-                { x: 618, text: 'ERROR', color: '#ef4444' },
-                { x: 650, text: '100%', color: colors.textSecondary }
-            ];
-
-            labels.forEach(label => {
-                const text = createSVGElement('text', {
-                    x: label.x, y: 45,
-                    'text-anchor': label.x === 50 ? 'start' : label.x === 650 ? 'end' : 'middle',
-                    fill: label.color,
-                    'font-size': '10',
-                    'font-weight': '600',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                text.textContent = label.text;
-                svg.appendChild(text);
-            });
-
-            // Bottom labels
-            const bottomLabels = [
-                { x: 50, text: '正常' },
-                { x: 150, text: '警告' },
-                { x: 498, text: '自动压缩' },
-                { x: 618, text: '阻塞' }
-            ];
-
-            bottomLabels.forEach(label => {
-                const text = createSVGElement('text', {
-                    x: label.x, y: 125,
-                    fill: colors.textSecondary,
-                    'font-size': '11',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                text.textContent = label.text;
-                svg.appendChild(text);
-            });
-        }
-
-        // Query Loop Diagram
-        function drawQueryLoopDiagram() {
-            const svg = document.getElementById('diagram-query-loop');
-            if (!svg) return;
-
+            svg.innerHTML = html;
+        },
+        d6: () => {
+            const svg = document.getElementById('d6');
+            if (!svg || svg.children.length) return;
+            svg.innerHTML = `
+                <rect x="20" y="25" width="230" height="100" rx="8" fill="rgba(0,245,255,0.08)" stroke="${C.cyan}" stroke-width="1.5"/>
+                <text x="30" y="50" fill="${C.cyan}" font-size="11" font-weight="600">API Round 1 (ID: a1)</text>
+                <text x="40" y="75" fill="${C.muted}" font-size="10" font-family="Rajdhani">[用户消息]</text>
+                <text x="40" y="90" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Assistant消息]</text>
+                <text x="40" y="105" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Tool_Use / Result]</text>
+                <line x1="260" y1="75" x2="290" y2="75" stroke="${C.purple}" stroke-width="2" stroke-dasharray="4,4" opacity="0.6"/>
+                <rect x="300" y="25" width="230" height="100" rx="8" fill="rgba(168,85,247,0.08)" stroke="${C.purple}" stroke-width="1.5"/>
+                <text x="310" y="50" fill="${C.purple}" font-size="11" font-weight="600">API Round 2 (ID: a2)</text>
+                <text x="320" y="75" fill="${C.muted}" font-size="10" font-family="Rajdhani">[用户消息]</text>
+                <text x="320" y="90" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Assistant消息]</text>
+                <text x="320" y="105" fill="${C.muted}" font-size="10" font-family="Rajdhani">[Tool_Use / Result]</text>
+            `;
+        },
+        d7: () => {
+            const svg = document.getElementById('d7');
+            if (!svg || svg.children.length) return;
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="${C.cyan}" stop-opacity="0.2"/>
+                        <stop offset="83%" stop-color="${C.purple}" stop-opacity="0.4"/>
+                        <stop offset="93%" stop-color="${C.pink}" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0.8"/>
+                    </linearGradient>
+                </defs>
+                <rect x="30" y="35" width="540" height="35" rx="17" fill="rgba(0,0,0,0.3)" stroke="${C.muted}" stroke-width="1" opacity="0.5"/>
+                <rect x="30" y="35" width="540" height="35" rx="17" fill="url(#tg)"/>
+                <text x="30" y="25" fill="${C.muted}" font-size="9" font-family="Orbitron">0%</text>
+                <text x="150" y="25" fill="${C.purple}" font-size="9" font-family="Orbitron">WARNING</text>
+                <text x="180" y="25" fill="${C.muted}" font-size="8">83%</text>
+                <text x="470" y="25" fill="${C.pink}" font-size="9" font-family="Orbitron">AUTOCOMPACT</text>
+                <text x="520" y="25" fill="${C.muted}" font-size="8">93%</text>
+                <text x="570" y="25" fill="#ef4444" font-size="9" font-family="Orbitron">ERROR</text>
+                <text x="30" y="95" fill="${C.muted}" font-size="10">正常</text>
+                <text x="150" y="95" fill="${C.muted}" font-size="10">警告</text>
+                <text x="470" y="95" fill="${C.muted}" font-size="10">自动压缩</text>
+                <text x="570" y="95" fill="${C.muted}" font-size="10">阻塞</text>
+            `;
+        },
+        d8: () => {
+            const svg = document.getElementById('d8');
+            if (!svg || svg.children.length) return;
             const stages = [
-                { title: 'Snip Compact', desc: '删除旧 round', color: colors.cyan },
-                { title: 'Microcompact', desc: '清理旧工具结果', color: colors.blue },
-                { title: 'Context Collapse', desc: '折叠消息到摘要', color: colors.purple },
-                { title: 'Autocompact', desc: '调用模型生成摘要', color: colors.pink },
-                { title: 'API 调用', desc: '发送请求', color: colors.cyan },
-                { title: 'Reactive Compact', desc: '兜底：413错误后恢复', color: colors.pink }
+                { t: 'Snip Compact', d: '删除旧 round', c: C.cyan },
+                { t: 'Microcompact', d: '清理旧工具结果', c: C.blue },
+                { t: 'Context Collapse', d: '折叠消息到摘要', c: C.purple },
+                { t: 'Autocompact', d: '调用模型生成摘要', c: C.pink },
+                { t: 'API 调用', d: '发送请求', c: C.cyan },
+                { t: 'Reactive Compact', d: '兜底：413错误后恢复', c: C.pink }
             ];
-
-            stages.forEach((stage, i) => {
-                const y = 25 + i * 48;
-                const g = createSVGElement('g');
-
-                // Step indicator
-                const circle = createSVGElement('circle', {
-                    cx: 30, cy: y + 18, r: 12,
-                    fill: stage.color,
-                    opacity: '0.3',
-                    stroke: stage.color,
-                    'stroke-width': '2'
-                });
-                g.appendChild(circle);
-
-                const num = createSVGElement('text', {
-                    x: 30, y: y + 23,
-                    'text-anchor': 'middle',
-                    fill: stage.color,
-                    'font-size': '11',
-                    'font-weight': '700',
-                    'font-family': 'Orbitron, sans-serif'
-                });
-                num.textContent = i + 1;
-                g.appendChild(num);
-
-                // Content
-                const rect = createSVGElement('rect', {
-                    x: 55, y: y, width: 500, height: 36, rx: 6,
-                    fill: colors.bg,
-                    stroke: stage.color,
-                    'stroke-width': '1',
-                    opacity: '0.8'
-                });
-                g.appendChild(rect);
-
-                const title = createSVGElement('text', {
-                    x: 70, y: y + 15,
-                    fill: stage.color,
-                    'font-size': '12',
-                    'font-weight': '600',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                title.textContent = stage.title;
-                g.appendChild(title);
-
-                const desc = createSVGElement('text', {
-                    x: 70, y: y + 30,
-                    fill: colors.textSecondary,
-                    'font-size': '11',
-                    'font-family': 'Rajdhani, sans-serif'
-                });
-                desc.textContent = stage.desc;
-                g.appendChild(desc);
-
-                // Connector
-                if (i < stages.length - 1) {
-                    const line = createSVGElement('line', {
-                        x1: 30, y1: y + 32, x2: 30, y2: y + 44,
-                        stroke: stage.color,
-                        'stroke-width': '1',
-                        'stroke-dasharray': '2,2',
-                        opacity: '0.4'
-                    });
-                    g.appendChild(line);
-                }
-
-                svg.appendChild(g);
+            let html = '';
+            stages.forEach((s, i) => {
+                const y = 15 + i * 34;
+                html += `<circle cx="25" cy="${y + 14}" r="10" fill="${s.c}" opacity="0.2" stroke="${s.c}" stroke-width="1.5"/>`;
+                html += `<text x="25" y="${y + 18}" text-anchor="middle" fill="${s.c}" font-size="10" font-weight="700" font-family="Orbitron">${i+1}</text>`;
+                html += `<rect x="42" y="${y}" width="485" height="28" rx="5" fill="${C.bg}" stroke="${s.c}" stroke-width="1" opacity="0.8"/>`;
+                html += `<text x="55" y="${y + 12}" fill="${s.c}" font-size="10" font-weight="600" font-family="Rajdhani">${s.t}</text>`;
+                html += `<text x="55" y="${y + 23}" fill="${C.muted}" font-size="9" font-family="Rajdhani">${s.d}</text>`;
             });
+            svg.innerHTML = html;
+        },
+        d9: () => {
+            const svg = document.getElementById('d9');
+            if (!svg || svg.children.length) return;
+            svg.innerHTML = `
+                <rect x="200" y="15" width="150" height="45" rx="8" fill="${C.bg}" stroke="${C.cyan}" stroke-width="2"/>
+                <text x="275" y="35" text-anchor="middle" fill="${C.cyan}" font-size="12" font-weight="600" font-family="Rajdhani">API 调用</text>
+                <text x="275" y="50" text-anchor="middle" fill="${C.muted}" font-size="9" font-family="Rajdhani">成功 / 失败(413)</text>
+                <line x1="275" y1="60" x2="275" y2="170" stroke="${C.cyan}" stroke-width="2" opacity="0.5"/>
+                <polygon points="275,170 270,162 280,162" fill="${C.cyan}" opacity="0.7"/>
+                <rect x="200" y="170" width="150" height="25" rx="6" fill="rgba(0,245,255,0.15)" stroke="${C.cyan}" stroke-width="1"/>
+                <text x="275" y="187" text-anchor="middle" fill="${C.cyan}" font-size="10" font-family="Rajdhani">继续正常流程</text>
+                <path d="M 200 38 L 80 38 L 80 90" stroke="${C.pink}" stroke-width="2" fill="none" opacity="0.5"/>
+                <text x="140" y="33" fill="${C.pink}" font-size="9">失败 (413)</text>
+                <rect x="15" y="90" width="130" height="70" rx="6" fill="rgba(168,85,247,0.1)" stroke="${C.purple}" stroke-width="1.5"/>
+                <text x="80" y="112" text-anchor="middle" fill="${C.purple}" font-size="10" font-weight="600" font-family="Rajdhani">Context Collapse</text>
+                <text x="80" y="130" text-anchor="middle" fill="${C.muted}" font-size="9">排空 / 重试API</text>
+                <path d="M 350 38 L 420 38 L 420 90" stroke="${C.pink}" stroke-width="2" fill="none" opacity="0.5"/>
+                <rect x="405" y="90" width="130" height="70" rx="6" fill="rgba(236,72,153,0.1)" stroke="${C.pink}" stroke-width="1.5"/>
+                <text x="470" y="112" text-anchor="middle" fill="${C.pink}" font-size="10" font-weight="600" font-family="Rajdhani">Reactive Compact</text>
+                <text x="470" y="130" text-anchor="middle" fill="${C.muted}" font-size="9">媒体恢复 / 重试</text>
+            `;
         }
+    };
 
-        // Error Recovery Diagram
-        function drawErrorRecoveryDiagram() {
-            const svg = document.getElementById('diagram-error-recovery');
-            if (!svg) return;
+    // Render all diagrams once
+    function renderDiagrams() {
+        Object.values(diagrams).forEach(fn => fn());
+    }
 
-            // API Call
-            const apiBox = createSVGElement('rect', {
-                x: 250, y: 20, width: 150, height: 50, rx: 10,
-                fill: colors.bg,
-                stroke: colors.cyan,
-                'stroke-width': '2'
-            });
-            svg.appendChild(apiBox);
-
-            const apiText = createSVGElement('text', {
-                x: 325, y: 40,
-                'text-anchor': 'middle',
-                fill: colors.cyan,
-                'font-size': '14',
-                'font-weight': '600',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            apiText.textContent = 'API 调用';
-            svg.appendChild(apiText);
-
-            const apiDesc = createSVGElement('text', {
-                x: 325, y: 58,
-                'text-anchor': 'middle',
-                fill: colors.textSecondary,
-                'font-size': '11',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            apiDesc.textContent = '成功 / 失败(413)';
-            svg.appendChild(apiDesc);
-
-            // Success path
-            const successBox = createSVGElement('rect', {
-                x: 250, y: 280, width: 150, height: 40, rx: 8,
-                fill: 'rgba(0, 245, 255, 0.2)',
-                stroke: colors.cyan,
-                'stroke-width': '1.5'
-            });
-            svg.appendChild(successBox);
-
-            const successText = createSVGElement('text', {
-                x: 325, y: 305,
-                'text-anchor': 'middle',
-                fill: colors.cyan,
-                'font-size': '12',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            successText.textContent = '继续正常流程';
-            svg.appendChild(successText);
-
-            // Success arrow
-            const successArrow = createSVGElement('path', {
-                d: 'M 325 70 L 325 280',
-                stroke: colors.cyan,
-                'stroke-width': '2',
-                opacity: '0.5'
-            });
-            svg.appendChild(successArrow);
-
-            // Failure path
-            const failArrow = createSVGElement('path', {
-                d: 'M 250 45 L 100 45 L 100 130',
-                stroke: colors.pink,
-                'stroke-width': '2',
-                fill: 'none',
-                opacity: '0.5'
-            });
-            svg.appendChild(failArrow);
-
-            // Collapse path
-            const collapseBox = createSVGElement('rect', {
-                x: 20, y: 130, width: 160, height: 80, rx: 8,
-                fill: 'rgba(168, 85, 247, 0.1)',
-                stroke: colors.purple,
-                'stroke-width': '1.5'
-            });
-            svg.appendChild(collapseBox);
-
-            const collapseTitle = createSVGElement('text', {
-                x: 100, y: 155,
-                'text-anchor': 'middle',
-                fill: colors.purple,
-                'font-size': '12',
-                'font-weight': '600',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            collapseTitle.textContent = 'Context Collapse';
-            svg.appendChild(collapseTitle);
-
-            const collapseDesc = createSVGElement('text', {
-                x: 100, y: 175,
-                'text-anchor': 'middle',
-                fill: colors.textSecondary,
-                'font-size': '10',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            collapseDesc.textContent = '排空（如果有）';
-            svg.appendChild(collapseDesc);
-
-            const collapseDesc2 = createSVGElement('text', {
-                x: 100, y: 195,
-                'text-anchor': 'middle',
-                fill: colors.textSecondary,
-                'font-size': '10',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            collapseDesc2.textContent = '成功? 重试 API';
-            svg.appendChild(collapseDesc2);
-
-            // Reactive Compact path
-            const reactiveBox = createSVGElement('rect', {
-                x: 470, y: 130, width: 160, height: 80, rx: 8,
-                fill: 'rgba(236, 72, 153, 0.1)',
-                stroke: colors.pink,
-                'stroke-width': '1.5'
-            });
-            svg.appendChild(reactiveBox);
-
-            const reactiveTitle = createSVGElement('text', {
-                x: 550, y: 155,
-                'text-anchor': 'middle',
-                fill: colors.pink,
-                'font-size': '12',
-                'font-weight': '600',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            reactiveTitle.textContent = 'Reactive Compact';
-            svg.appendChild(reactiveTitle);
-
-            const reactiveDesc = createSVGElement('text', {
-                x: 550, y: 175,
-                'text-anchor': 'middle',
-                fill: colors.textSecondary,
-                'font-size': '10',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            reactiveDesc.textContent = '媒体恢复';
-            svg.appendChild(reactiveDesc);
-
-            const reactiveDesc2 = createSVGElement('text', {
-                x: 550, y: 195,
-                'text-anchor': 'middle',
-                fill: colors.textSecondary,
-                'font-size': '10',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            reactiveDesc2.textContent = '重试 / 放弃';
-            svg.appendChild(reactiveDesc2);
-
-            // Arrows to recovery paths
-            const toCollapse = createSVGElement('path', {
-                d: 'M 400 45 L 470 45 L 470 130',
-                stroke: colors.pink,
-                'stroke-width': '2',
-                fill: 'none',
-                opacity: '0.5'
-            });
-            svg.appendChild(toCollapse);
-
-            // Labels
-            const failLabel = createSVGElement('text', {
-                x: 200, y: 40,
-                fill: colors.pink,
-                'font-size': '11',
-                'font-family': 'Rajdhani, sans-serif'
-            });
-            failLabel.textContent = '失败 (413)';
-            svg.appendChild(failLabel);
-        }
-
-        // Initialize all diagrams
-        function initDiagrams() {
-            drawForkTeammateDiagram();
-            drawTaskFlowDiagram();
-            drawSkillLoadDiagram();
-            drawSkillExecuteDiagram();
-            drawProgressiveDiagram();
-            drawMessageLifecycleDiagram();
-            drawApiRoundDiagram();
-            drawCollapseDiagram();
-            drawThresholdDiagram();
-            drawQueryLoopDiagram();
-            drawErrorRecoveryDiagram();
-        }
-
-        // Tab switching
-        const tabs = document.querySelectorAll('.tab');
-        const panels = document.querySelectorAll('.content-panel');
-
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const targetId = tab.dataset.tab;
-
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-
-                panels.forEach(p => p.classList.remove('active'));
-                document.getElementById(targetId).classList.add('active');
-
-                // Redraw diagrams for the active panel
-                setTimeout(initDiagrams, 50);
-            });
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.add('active');
         });
+    });
 
-        // Keyboard navigation
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                const activeTab = document.querySelector('.tab.active');
-                const tabArray = Array.from(tabs);
-                const currentIndex = tabArray.indexOf(activeTab);
-
-                let newIndex;
-                if (e.key === 'ArrowLeft') {
-                    newIndex = currentIndex > 0 ? currentIndex - 1 : tabArray.length - 1;
-                } else {
-                    newIndex = currentIndex < tabArray.length - 1 ? currentIndex + 1 : 0;
-                }
-
-                tabArray[newIndex].click();
-            }
-        });
-
-        // Draw diagrams on load
-        document.addEventListener('DOMContentLoaded', initDiagrams);
-
-        // Fallback for already loaded scripts
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            setTimeout(initDiagrams, 100);
+    // Keyboard navigation
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            const tabs = [...document.querySelectorAll('.tab')];
+            const idx = tabs.findIndex(t => t.classList.contains('active'));
+            const next = e.key === 'ArrowLeft'
+                ? (idx > 0 ? idx - 1 : tabs.length - 1)
+                : (idx < tabs.length - 1 ? idx + 1 : 0);
+            tabs[next].click();
         }
+    });
+
+    // Render on load
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderDiagrams);
+    } else {
+        renderDiagrams();
+    }
     </script>
 </body>
 </html>
