@@ -9,7 +9,7 @@ var TabLoader = {
             return;
         }
         var xhr = new XMLHttpRequest();
-        xhr.open('GET', 'tabs/' + tabId + '.html', true);
+        xhr.open('GET', 'tabs/' + tabId + '.html?_=' + Date.now(), true);
         xhr.onreadystatechange = function() {
             if (xhr.readyState === 4 && xhr.status === 200) {
                 var container = document.getElementById('content-container');
@@ -30,9 +30,11 @@ var TabLoader = {
             });
         }
 
-        // First tab is inline, just init diagrams
+        // First tab is inline
         TabLoader.loadedTabs['multi-agent'] = true;
-        TabLoader.initDiagrams();
+
+        // Init markdown source toggle
+        MarkdownSourceViewer.init();
 
         // Keyboard navigation
         document.addEventListener('keydown', function(e) {
@@ -68,38 +70,63 @@ var TabLoader = {
             var targetPanel = document.getElementById(targetId);
             if (targetPanel) {
                 targetPanel.classList.add('active');
-                TabLoader.observeDiagramsInPanel(targetPanel);
+                // Load and render markdown source for this tab
+                MarkdownSourceViewer.loadForTab(targetId);
             }
         });
+    }
+};
+
+var MarkdownSourceViewer = {
+    loadedMarkdown: {},
+    tabMapping: {
+        'multi-agent': 'docs/multi-agent-architecture.md',
+        'skill': 'docs/skill-mechanism.md',
+        'context': 'docs/context-compression-mechanism.md',
+        'permission': 'docs/permissions-design.md',
+        'prompt': 'docs/prompt_design_analysis.md'
     },
 
-    observer: null,
-
-    initDiagrams: function() {
-        var self = this;
-        this.observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    var svg = entry.target;
-                    var id = svg.id;
-                    if (DiagramRenderer[id]) {
-                        DiagramRenderer[id]();
-                        DiagramRenderer.markRendered(svg);
-                        self.observer.unobserve(svg);
-                    }
-                }
-            });
-        }, { rootMargin: '100px' });
-
-        this.observeDiagramsInPanel(document.getElementById('multi-agent'));
+    init: function() {
+        // Load markdown for first tab immediately
+        MarkdownSourceViewer.loadForTab('multi-agent');
     },
 
-    observeDiagramsInPanel: function(panel) {
-        if (!panel) return;
-        var svgs = panel.querySelectorAll('.diagram-svg');
-        for (var i = 0; i < svgs.length; i++) {
-            this.observer.observe(svgs[i]);
+    loadForTab: function(tabId) {
+        var mdFile = this.tabMapping[tabId];
+        if (!mdFile) return;
+
+        if (this.loadedMarkdown[tabId]) {
+            return; // Already loaded
         }
+
+        console.log('Loading markdown for:', tabId, mdFile);
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', mdFile, true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                MarkdownSourceViewer.renderMarkdown(tabId, xhr.responseText);
+                MarkdownSourceViewer.loadedMarkdown[tabId] = true;
+            }
+        };
+        xhr.send();
+    },
+
+    renderMarkdown: function(tabId, markdown) {
+        var panel = document.getElementById(tabId);
+        if (!panel) return;
+
+        // Parse markdown using marked.js
+        var html = '';
+        if (typeof marked !== 'undefined') {
+            html = marked.parse(markdown);
+        } else {
+            // Fallback: simple pre formatting
+            html = '<pre>' + markdown.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
+        }
+
+        // Set markdown content directly to panel
+        panel.innerHTML = '<div class="markdown-source">' + html + '</div>';
     }
 };
 
